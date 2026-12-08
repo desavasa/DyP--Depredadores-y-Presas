@@ -14,20 +14,15 @@
 // structs y enums
 typedef enum objetos
 {
-    CUCH = 1,
-    MAG = 2,
-    MAU = 3,
-    ESCP1 = 4,
-    ESCP2 = 5,
-    TMP = 6,
-    RIFLE = 7,
-    BOTI = 8,
-    CARMAG = 9,
-    CARMAU = 10,
-    CARESC1 = 11,
-    CARESC2 = 12,
-    CARTMP = 13,
-    CARRIF = 14
+    LIBRE = 0,
+    HOJA = 1,
+    RAMITA = 2,
+    ENSALADA = 3,
+    CARNE1 = 4,
+    CARNE2 = 5,
+    CARNE3 = 6,
+    MATDESC = 7,
+    PILAS = 8
 } objeto;
 
 typedef enum _estados
@@ -143,7 +138,7 @@ typedef struct _player
     Texture2D barra;
     Texture2D relleno;
     Texture2D bolsa_m;
-    Texture2D item[15];
+    Texture2D item[9];
     Sound dep_hit;
     Sound refug;
     Sound municion;
@@ -1368,7 +1363,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
                 busq = met_busc_sec(jugador->mochila, 16, 0);
                 if (busq != -1)
                 {
-                    jugador->mochila[busq] = BOTI;
+                    jugador->mochila[busq] = PILAS;
                     band->obst[1] = 0;
                 }
             }
@@ -1383,7 +1378,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
                     busq = met_busc_sec(jugador->mochila, 16, 0);
                     if (busq != -1)
                     {
-                        jugador->mochila[busq] = BOTI;
+                        jugador->mochila[busq] = PILAS;
                         band->obst[2] = 0;
                     }
                 }

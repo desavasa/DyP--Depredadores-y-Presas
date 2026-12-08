@@ -175,20 +175,14 @@ int main()
     Texture2D cuadrito = LoadTexture("sprites/cuadrito.png");
 
     // Carga de items
-    jugador.item[CUCH] = LoadTexture("sprites/cuchillo1.png");
-    jugador.item[MAG] = LoadTexture("sprites/magnum.png");
-    jugador.item[MAU] = LoadTexture("sprites/mauser_c96.png");
-    jugador.item[ESCP1] = LoadTexture("sprites/escopeta_1.png");
-    jugador.item[ESCP2] = LoadTexture("sprites/escopeta_tactica.png");
-    jugador.item[TMP] = LoadTexture("sprites/tmp.png");
-    jugador.item[RIFLE] = LoadTexture("sprites/rifle.png");
-    jugador.item[BOTI] = LoadTexture("sprites/botiquin.png");
-    jugador.item[CARMAG] = LoadTexture("sprites/CAR_AM.png");
-    jugador.item[CARMAU] = LoadTexture("sprites/CAR_C.png");
-    jugador.item[CARESC1] = LoadTexture("sprites/CAR_N.png");
-    jugador.item[CARESC2] = LoadTexture("sprites/CAR_R.png");
-    jugador.item[CARTMP] = LoadTexture("sprites/CAR_AZ.png");
-    jugador.item[CARRIF] = LoadTexture("sprites/CAR_V.png");
+    jugador.item[HOJA] = LoadTexture("sprites/cuchillo1.png");
+    jugador.item[RAMITA] = LoadTexture("sprites/magnum.png");
+    jugador.item[ENSALADA] = LoadTexture("sprites/mauser_c96.png");
+    jugador.item[CARNE1] = LoadTexture("sprites/escopeta_1.png");
+    jugador.item[CARNE2] = LoadTexture("sprites/escopeta_tactica.png");
+    jugador.item[CARNE3] = LoadTexture("sprites/tmp.png");
+    jugador.item[MATDESC] = LoadTexture("sprites/rifle.png");
+    jugador.item[PILAS] = LoadTexture("sprites/botiquin.png");
 
     // Ajustes e inicialización de inventario
     for (int r = 0; r < 5; r++)
@@ -211,17 +205,17 @@ int main()
     sTitem armas[9];
 
     // cuchillo 1
-    armas[0].icono = LoadTexture("sprites/cuchillo_1.png");
+    armas[0].icono = LoadTexture("sprites/carne_1.png");
     armas[0].sprite = LoadTexture("sprites/cuchillo_sprite.png");
     armas[0].ataque = 3;
     armas[0].capacidad = 1;
     // cuchillo 2
-    armas[1].icono = LoadTexture("sprites/cuchillo_1.png");
+    armas[1].icono = LoadTexture("sprites/carne_2.png");
     armas[1].sprite = LoadTexture("sprites/cuchillo_sprite.png");
     armas[1].ataque = 3;
     armas[1].capacidad = 1;
     // pistola 1
-    armas[2].icono = LoadTexture("sprites/mauser_c96.png");
+    armas[2].icono = LoadTexture("sprites/carne_3.png");
     armas[2].sprite = LoadTexture("sprites/c96_sprite.png");
     armas[2].ataque = 8;
     armas[2].capacidad = 15;
@@ -246,7 +240,7 @@ int main()
     armas[6].sprite = LoadTexture("sprites/escopeta_sprite.png");
     armas[6].ataque = 12;
     armas[6].capacidad = 5;
-    // escopeta 2
+    /*// escopeta 2
     armas[7].icono = LoadTexture("sprites/escopeta_tactica.png");
     armas[7].sprite = LoadTexture("sprites/escopeta_t_sprite.png");
     armas[7].ataque = 19;
@@ -255,7 +249,7 @@ int main()
     armas[8].icono = LoadTexture("sprites/rifle.png");
     armas[8].sprite = LoadTexture("sprites/rifle_sprite.png");
     armas[8].ataque = 35;
-    armas[8].capacidad = 15;
+    armas[8].capacidad = 15;*/
 
     // Armas de fuego (1 a 8)
     for (int k = 0; k <= 8; k++)
@@ -292,7 +286,7 @@ int main()
         dep4[i].status = 1;
 
         dep1[i].zom = LoadTexture("sprites/dep1_sheet.png");
-        dep1[i].sprite = LoadTexture("sprites/dep1.png");
+        dep1[i].sprite = LoadTexture("sprites/pasto.png");
         dep1[i].muerto = LoadTexture("sprites/ZOMBIE_1_MUERTO.png");
         dep1[i].vida = 20;
         dep1[i].vida_max = 20;
@@ -300,7 +294,7 @@ int main()
         dep1[i].timerDano = 0.0f;
 
         dep2[i].zom = LoadTexture("sprites/dep2_sheet.png");
-        dep2[i].sprite = LoadTexture("sprites/dep2.png");
+        dep2[i].sprite = LoadTexture("sprites/conejo.png");
         dep2[i].muerto = LoadTexture("sprites/ZOMBIE_2_MUERTO.png");
         dep2[i].vida = 30;
         dep2[i].vida_max = 30;
@@ -308,7 +302,7 @@ int main()
         dep2[i].timerDano = 0.0f;
 
         dep3[i].zom = LoadTexture("sprites/dep3_sheet.png");
-        dep3[i].sprite = LoadTexture("sprites/dep3.png");
+        dep3[i].sprite = LoadTexture("sprites/serpiente.png");
         dep3[i].muerto = LoadTexture("sprites/ZOMBIE_3_MUERTO.png");
         dep3[i].vida = 40;
         dep3[i].vida_max = 40;
@@ -316,7 +310,7 @@ int main()
         dep3[i].timerDano = 0.0f;
 
         dep4[i].zom = LoadTexture("sprites/dep4_sheet.png");
-        dep4[i].sprite = LoadTexture("sprites/dep4.png");
+        dep4[i].sprite = LoadTexture("sprites/aguila.png");
         dep4[i].muerto = LoadTexture("sprites/ZOMBIE_4_MUERTO.png");
         dep4[i].vida = 50;
         dep4[i].vida_max = 50;
@@ -385,7 +379,7 @@ int main()
     }
 
     // Inicializacion de Jefe Final.
-    dep4[6].sprite = LoadTexture("sprites/jefe.png");
+    /*dep4[6].sprite = LoadTexture("sprites/jefe.png");
     dep4[6].muerto = LoadTexture("sprites/JEFE_MUERTO.png");
     dep4[6].status = 1;
     dep4[6].vida = 150;
@@ -393,7 +387,7 @@ int main()
     dep4[6].ataque = 12;
     dep4[6].pos.x = GetScreenWidth() / 2.0f;
     dep4[6].pos.y = GetScreenHeight() / 6.0f;
-    dep4[6].timerDano = 0.0f;
+    dep4[6].timerDano = 0.0f;*/
 
     // Inicialización de posiciones de depredadores ************************************
     init_depredadores(dep1, 6, map);
