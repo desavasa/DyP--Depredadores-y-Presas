@@ -144,7 +144,7 @@ typedef struct _player
     Texture2D relleno;
     Texture2D bolsa_m;
     Texture2D item[15];
-    Sound zom_hit;
+    Sound dep_hit;
     Sound refug;
     Sound municion;
     sTframes anim;
@@ -227,17 +227,17 @@ void mov_cuadrito_cof(sTband *band);
 void an_batalla(sTframesBat *anim);
 bool reproducir_animacion(sTframesBat *anim, Rectangle destino);
 int mov_flecha_batalla(Vector2 *posf, sTband *band);
-void ataque_jugador(sTplayer *jugador, sTenemy *zombie, sTitem armas[]);
-void ataque_enemigo(sTplayer *jugador, sTenemy *zombie, float *flash);
-void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplayer *jugador, sTitem armas[], sTenemy zombie[],
-             int *zombie_activo, sTpcombate pant_combate, EstadoBatalla *estado, sTframesBat animaciones[]);
+void ataque_jugador(sTplayer *jugador, sTenemy *depredador, sTitem armas[]);
+void ataque_enemigo(sTplayer *jugador, sTenemy *depredador, float *flash);
+void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplayer *jugador, sTitem armas[], sTenemy depredador[],
+             int *dep_actv, sTpcombate pant_combate, EstadoBatalla *estado, sTframesBat animaciones[]);
 // Zombies
-void init_zombies(sTenemy zombie[], int total, sTmapa map);
-void mov_zombie_colision(sTenemy *zombie, float velocidad, Rectangle paredes[], int totalParedes);
+void init_depredadores(sTenemy depredador[], int total, sTmapa map);
+void mov_depred_colision(sTenemy *depredador, float velocidad, Rectangle paredes[], int totalParedes);
 // Animaciones generales
 void animacion(sTframes *z);
 // Niveles en particular
-int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom);
+int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred);
 
 // No hay main.
 
@@ -645,7 +645,7 @@ int mov_flecha_batalla(Vector2 *posf, sTband *band)
     return 0;
 }
 //********************************************************
-void ataque_jugador(sTplayer *jugador, sTenemy *zombie, sTitem armas[])
+void ataque_jugador(sTplayer *jugador, sTenemy *depredador, sTitem armas[])
 {
     sTitem *arma = &armas[jugador->arma_actv];
     int dano = 0;
@@ -659,26 +659,26 @@ void ataque_jugador(sTplayer *jugador, sTenemy *zombie, sTitem armas[])
         }
     }
 
-    zombie->vida -= dano;
+    depredador->vida -= dano;
     if (dano > 0)
     {
-        zombie->timerDano = 0.45f; // activa la animacion de parpadeo
+        depredador->timerDano = 0.45f; // activa la animacion de parpadeo
     }
 }
 //*********************************************************
-void ataque_enemigo(sTplayer *jugador, sTenemy *zombie, float *flash)
+void ataque_enemigo(sTplayer *jugador, sTenemy *depredador, float *flash)
 {
     int dano;
-    dano = zombie->ataque + GetRandomValue(0, 5);
+    dano = depredador->ataque + GetRandomValue(0, 5);
     jugador->vida -= dano;
-    PlaySound(jugador->zom_hit);
+    PlaySound(jugador->dep_hit);
     jugador->timerDano = 0.45f; // activa parpadero
     *flash = 0.6f;
 }
 //*********************************************************
 // modificar la funcion par que reciba los parametros correspondientes
-void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplayer *jugador, sTitem armas[], sTenemy zombie[],
-             int *zombie_activo, sTpcombate pant_combate, EstadoBatalla *estado, sTframesBat animaciones[])
+void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplayer *jugador, sTitem armas[], sTenemy depredador[],
+             int *dep_actv, sTpcombate pant_combate, EstadoBatalla *estado, sTframesBat animaciones[])
 {
     static int i = 0;
     int anim_arma, accion;
@@ -690,7 +690,7 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
     float dt = GetFrameTime();
     char msj[40];
 
-    sTenemy *enemigo = &zombie[*zombie_activo];
+    sTenemy *enemigo = &depredador[*dep_actv];
     Texture2D arma_activa = armas[jugador->arma_actv].icono;
     Texture2D arma_sprite = armas[jugador->arma_actv].sprite;
     anim_arma = armas[jugador->arma_actv].animacion_b_indice;
@@ -715,7 +715,7 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
     // Sprite de enemigo con ajuste del jefe final
     Rectangle sourceEnemy = {0.0f, 0.0f, (float)enemigo->sprite.width, (float)enemigo->sprite.height};
     Rectangle destEnemy = {1375.0f, 80.0f, ((float)enemigo->sprite.width * 7.5f), ((float)enemigo->sprite.height * 7.5f)};
-    if (*zombie_activo == 6)
+    if (*dep_actv == 6)
     {
         destEnemy.x = 1100.0f;
     }
@@ -875,7 +875,7 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
             decision_enemigo = GetRandomValue(0, 1);
         }
         
-        if (*zombie_activo > 6)
+        if (*dep_actv > 6)
         {
             if (decision_enemigo)
             {
@@ -966,7 +966,7 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
             i++;
             if (i > 3)
             {
-                if (*zombie_activo < 6)
+                if (*dep_actv < 6)
                 {
                     enemigo->status = 0;
                     enemigo->timerDano = 0.0f;
@@ -1013,7 +1013,7 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
             {
                 DrawText("¡Subiste de nivel!", GetScreenWidth() * 0.82f, GetScreenHeight() * 0.65f, 35, WHITE);
             }
-            if (*zombie_activo < 6)
+            if (*dep_actv < 6)
             {
                 if (i >= 1)
                 {
@@ -1066,9 +1066,9 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
 }
 
 //*********************************************************
-// Funciones para zombies
+// Funciones para depredadores
 //*********************************************************
-void init_zombies(sTenemy zombie[], int total, sTmapa map)
+void init_depredadores(sTenemy depredador[], int total, sTmapa map)
 {
     float w = (float)GetScreenWidth();
     float h = (float)GetScreenHeight();
@@ -1080,9 +1080,9 @@ void init_zombies(sTenemy zombie[], int total, sTmapa map)
 
     for (int i = 0; i < total; i++)
     {
-        zombie[i].timer = (float)GetRandomValue(0, 15) / 10.0f; // Desfase inicial para que no giren todos al mismo tiempo
-        zombie[i].dir.x = (float)GetRandomValue(-1, 1);
-        zombie[i].dir.y = (float)GetRandomValue(-1, 1);
+        depredador[i].timer = (float)GetRandomValue(0, 15) / 10.0f; // Desfase inicial para que no giren todos al mismo tiempo
+        depredador[i].dir.x = (float)GetRandomValue(-1, 1);
+        depredador[i].dir.y = (float)GetRandomValue(-1, 1);
 
         bool valida = false;
         int intentos = 0;
@@ -1094,16 +1094,16 @@ void init_zombies(sTenemy zombie[], int total, sTmapa map)
             // Repartir entre calle vertical (pares) y calle horizontal (impares)
             if (i % 2 == 0)
             {
-                zombie[i].pos.x = (float)GetRandomValue((int)(w * 0.37f), (int)(w * 0.58f));
-                zombie[i].pos.y = (float)GetRandomValue((int)(h * 0.06f), (int)(h * 0.88f));
+                depredador[i].pos.x = (float)GetRandomValue((int)(w * 0.37f), (int)(w * 0.58f));
+                depredador[i].pos.y = (float)GetRandomValue((int)(h * 0.06f), (int)(h * 0.88f));
             }
             else
             {
-                zombie[i].pos.x = (float)GetRandomValue((int)(w * 0.04f), (int)(w * 0.90f));
-                zombie[i].pos.y = (float)GetRandomValue((int)(h * 0.39f), (int)(h * 0.48f));
+                depredador[i].pos.x = (float)GetRandomValue((int)(w * 0.04f), (int)(w * 0.90f));
+                depredador[i].pos.y = (float)GetRandomValue((int)(h * 0.39f), (int)(h * 0.48f));
             }
 
-            Rectangle rectZom = {zombie[i].pos.x, zombie[i].pos.y, ancho, alto};
+            Rectangle rectZom = {depredador[i].pos.x, depredador[i].pos.y, ancho, alto};
             valida = true;
 
             // 1. Verificar que esté lejos del personaje principal
@@ -1121,7 +1121,7 @@ void init_zombies(sTenemy zombie[], int total, sTmapa map)
             // 3. Verificar que no aparezca encima de otro zombi ya colocado
             for (int j = 0; j < i && valida; j++)
             {
-                Rectangle otroZom = {zombie[j].pos.x, zombie[j].pos.y, ancho, alto};
+                Rectangle otroZom = {depredador[j].pos.x, depredador[j].pos.y, ancho, alto};
                 if (CheckCollisionRecs(rectZom, otroZom))
                 {
                     valida = false;
@@ -1131,9 +1131,9 @@ void init_zombies(sTenemy zombie[], int total, sTmapa map)
     }
 }
 //*********************************************************
-void mov_zombie_colision(sTenemy *zombie, float velocidad, Rectangle paredes[], int totalParedes)
+void mov_depred_colision(sTenemy *depredador, float velocidad, Rectangle paredes[], int totalParedes)
 {
-    zombie->timer += GetFrameTime();
+    depredador->timer += GetFrameTime();
 
     float ancho = 50.0f;
     float alto = 80.0f;
@@ -1141,48 +1141,52 @@ void mov_zombie_colision(sTenemy *zombie, float velocidad, Rectangle paredes[], 
     float h = (float)GetScreenHeight();
 
     // Mover en X y rebotar si toca pared o borde
-    float prevX = zombie->pos.x;
-    zombie->pos.x += zombie->dir.x * velocidad;
-    Rectangle hitboxX = {zombie->pos.x + 10.0f, zombie->pos.y + (alto * 0.5f), ancho - 20.0f, alto * 0.5f};
+    float prevX = depredador->pos.x;
+    depredador->pos.x += depredador->dir.x * velocidad;
+    Rectangle hitboxX = {depredador->pos.x + 10.0f, depredador->pos.y + (alto * 0.5f), ancho - 20.0f, alto * 0.5f};
 
     // Mover en Y y rebotar si toca pared o borde
-    float prevY = zombie->pos.y;
-    zombie->pos.y += zombie->dir.y * velocidad;
-    Rectangle hitboxY = {zombie->pos.x + 10.0f, zombie->pos.y + (alto * 0.5f), ancho - 20.0f, alto * 0.5f};
+    float prevY = depredador->pos.y;
+    depredador->pos.y += depredador->dir.y * velocidad;
+    Rectangle hitboxY = {depredador->pos.x + 10.0f, depredador->pos.y + (alto * 0.5f), ancho - 20.0f, alto * 0.5f};
 
-    // Tiempo del zombie
-    if (zombie->timer >= 1.5f)
+    // Tiempo del depredador
+    if (depredador->timer >= 1.5f)
     {
-        zombie->dir.x = (float)GetRandomValue(-1, 1);
-        zombie->dir.y = (float)GetRandomValue(-1, 1);
+        depredador->dir.x = (float)GetRandomValue(-1, 1);
+        depredador->dir.y = (float)GetRandomValue(-1, 1);
 
         // Evita que se quede completamente detenido
-        if (zombie->dir.x == 0.0f && zombie->dir.y == 0.0f)
+        if (depredador->dir.y == 0.0f)
         {
-            zombie->dir.x = 1.0f;
+            if(depredador->dir.x == 0.0f)
+            {
+                depredador->dir.x = 1.0f;
+            }
         }
-        zombie->timer = 0.0f;
+
+        depredador->timer = 0.0f;
     }
 
     // Choque en X
     if (chocaConParedes(hitboxX, paredes, totalParedes))
     {
-        zombie->pos.x = prevX;
-        zombie->dir.x *= -1.0f;
+        depredador->pos.x = prevX;
+        depredador->dir.x *= -1.0f;
     }
     else
     {
-        if (zombie->pos.x > w - ancho)
+        if (depredador->pos.x > w - ancho)
         {
-            zombie->pos.x = prevX;
-            zombie->dir.x *= -1.0f;
+            depredador->pos.x = prevX;
+            depredador->dir.x *= -1.0f;
         }
         else
         {
-            if (zombie->pos.x < 0)
+            if (depredador->pos.x < 0)
             {
-                zombie->pos.x = prevX;
-                zombie->dir.x *= -1.0f;
+                depredador->pos.x = prevX;
+                depredador->dir.x *= -1.0f;
             }
         }
     }
@@ -1190,22 +1194,22 @@ void mov_zombie_colision(sTenemy *zombie, float velocidad, Rectangle paredes[], 
     // Choque en Y
     if (chocaConParedes(hitboxY, paredes, totalParedes))
     {
-        zombie->pos.y = prevY;
-        zombie->dir.y *= -1.0f;
+        depredador->pos.y = prevY;
+        depredador->dir.y *= -1.0f;
     }
     else
     {
-        if (zombie->pos.y > h - alto)
+        if (depredador->pos.y > h - alto)
         {
-            zombie->pos.y = prevY;
-            zombie->dir.y *= -1.0f;
+            depredador->pos.y = prevY;
+            depredador->dir.y *= -1.0f;
         }
         else
         {
-            if (zombie->pos.y < 0)
+            if (depredador->pos.y < 0)
             {
-                zombie->pos.y = prevY;
-                zombie->dir.y *= -1.0f;
+                depredador->pos.y = prevY;
+                depredador->dir.y *= -1.0f;
             }
         }
     }
@@ -1273,14 +1277,14 @@ bool reproducir_animacion(sTframesBat *anim, Rectangle destino)
 //*********************************************************
 // Funciones para niveles
 //*********************************************************
-int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom)
+int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred)
 {
     int busq;
     float w = (float)GetScreenWidth();
     float h = (float)GetScreenHeight();
 
     // =========================================================
-    // 1. LÓGICA Y MOVIMIENTO DE JUGADOR Y ZOMBIES
+    // 1. LÓGICA Y MOVIMIENTO DE JUGADOR Y DEPREDADOR
     // =========================================================
     if (!band->pausa)
     {
@@ -1290,7 +1294,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
 
             for (int i = 0; i < 6; i++)
             {
-                mov_zombie_colision(&zombie[i], 1.0f, map.paredes, map.mParedes);
+                mov_depred_colision(&depredador[i], 1.0f, map.paredes, map.mParedes);
             }
         }
     }
@@ -1319,21 +1323,21 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
     {
         for (int j = 0; j < 6; j++)
         {
-            if (zombie[j].status)
+            if (depredador[j].status)
             {
                 // se llama la funcion para empezar el ciclo de los frames
-                animacion(&zombie[j].anim);
+                animacion(&depredador[j].anim);
 
-                Rectangle destinoRec = {zombie[j].pos.x, zombie[j].pos.y, nuevoAncho, nuevoAlto};
+                Rectangle destinoRec = {depredador[j].pos.x, depredador[j].pos.y, nuevoAncho, nuevoAlto};
 
                 if (CheckCollisionRecs(destRec, destinoRec))
                 {
                     band->batalla = 1;
-                    *zom = j;
+                    *depred = j;
                     return map.msbloq;
                 }
                 // toma el frame recortado
-                DrawTexturePro(zombie[j].zom, zombie[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
+                DrawTexturePro(depredador[j].zom, depredador[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
             }
         }
     }

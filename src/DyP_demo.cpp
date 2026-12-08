@@ -14,11 +14,11 @@ void menu_ajustes(sTajuste *ajustes, int *pausa);
 void menu_interno(sTband *band, Texture2D menu, Texture2D flecha);
 void refugio(sTband *band, sTplayer *jugador, sTmapa *map, Color green, Texture2D fondoRefugio);
 void inventario(sTplayer *jugador, sTband *band, Texture2D inv, Texture2D cuadrito, EstadoBatalla *estado);
-void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy zombie[], int *depred);
-void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred);
-void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred);
-void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred);
-void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred);
+void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy depredador[], int *depred);
+void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred);
+void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred);
+void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred);
+void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred);
 
 int main()
 {
@@ -94,7 +94,7 @@ int main()
     // Efectos de sonido
     jugador.refug = LoadSound("sounds/Entrada_Refugio.mp3");
     jugador.municion = LoadSound("sounds/Abre_municiones.mp3");
-    jugador.zom_hit = LoadSound("sounds/Zombie_hit.mp3");
+    jugador.dep_hit = LoadSound("sounds/Zombie_hit.mp3");
 
     // Inicialización y carga de sonidos ******************************
     sTsnd snd;
@@ -113,7 +113,7 @@ int main()
     snd.refugio_m = LoadMusicStream("sounds/Refugio_Seguro.mp3");
 
     // Inicialización
-    SetSoundVolume(jugador.zom_hit, 0.8f);
+    SetSoundVolume(jugador.dep_hit, 0.8f);
     SetSoundVolume(jugador.refug, 0.8f);
     SetSoundVolume(jugador.municion, 0.8f);
     SetMusicVolume(snd.menu, 0.5f);
@@ -279,127 +279,127 @@ int main()
 
     // Inicialización de enemigos por vectores **********************************
     int depred = 0;
-    sTenemy zom1[6];
-    sTenemy zom2[6];
-    sTenemy zom3[6];
-    sTenemy zom4[7]; // El índice extra corresponde al Jefe Final.
+    sTenemy dep1[6];
+    sTenemy dep2[6];
+    sTenemy dep3[6];
+    sTenemy dep4[7]; // El índice extra corresponde al Jefe Final.
 
     for (i = 0; i < 6; i++)
     {
-        zom1[i].status = 1;
-        zom2[i].status = 1;
-        zom3[i].status = 1;
-        zom4[i].status = 1;
+        dep1[i].status = 1;
+        dep2[i].status = 1;
+        dep3[i].status = 1;
+        dep4[i].status = 1;
 
-        zom1[i].zom = LoadTexture("sprites/zom1_sheet.png");
-        zom1[i].sprite = LoadTexture("sprites/zom1.png");
-        zom1[i].muerto = LoadTexture("sprites/ZOMBIE_1_MUERTO.png");
-        zom1[i].vida = 20;
-        zom1[i].vida_max = 20;
-        zom1[i].ataque = 5;
-        zom1[i].timerDano = 0.0f;
+        dep1[i].zom = LoadTexture("sprites/dep1_sheet.png");
+        dep1[i].sprite = LoadTexture("sprites/dep1.png");
+        dep1[i].muerto = LoadTexture("sprites/ZOMBIE_1_MUERTO.png");
+        dep1[i].vida = 20;
+        dep1[i].vida_max = 20;
+        dep1[i].ataque = 5;
+        dep1[i].timerDano = 0.0f;
 
-        zom2[i].zom = LoadTexture("sprites/zom2_sheet.png");
-        zom2[i].sprite = LoadTexture("sprites/zom2.png");
-        zom2[i].muerto = LoadTexture("sprites/ZOMBIE_2_MUERTO.png");
-        zom2[i].vida = 30;
-        zom2[i].vida_max = 30;
-        zom2[i].ataque = 7;
-        zom2[i].timerDano = 0.0f;
+        dep2[i].zom = LoadTexture("sprites/dep2_sheet.png");
+        dep2[i].sprite = LoadTexture("sprites/dep2.png");
+        dep2[i].muerto = LoadTexture("sprites/ZOMBIE_2_MUERTO.png");
+        dep2[i].vida = 30;
+        dep2[i].vida_max = 30;
+        dep2[i].ataque = 7;
+        dep2[i].timerDano = 0.0f;
 
-        zom3[i].zom = LoadTexture("sprites/zom3_sheet.png");
-        zom3[i].sprite = LoadTexture("sprites/zom3.png");
-        zom3[i].muerto = LoadTexture("sprites/ZOMBIE_3_MUERTO.png");
-        zom3[i].vida = 40;
-        zom3[i].vida_max = 40;
-        zom3[i].ataque = 9;
-        zom3[i].timerDano = 0.0f;
+        dep3[i].zom = LoadTexture("sprites/dep3_sheet.png");
+        dep3[i].sprite = LoadTexture("sprites/dep3.png");
+        dep3[i].muerto = LoadTexture("sprites/ZOMBIE_3_MUERTO.png");
+        dep3[i].vida = 40;
+        dep3[i].vida_max = 40;
+        dep3[i].ataque = 9;
+        dep3[i].timerDano = 0.0f;
 
-        zom4[i].zom = LoadTexture("sprites/zom4_sheet.png");
-        zom4[i].sprite = LoadTexture("sprites/zom4.png");
-        zom4[i].muerto = LoadTexture("sprites/ZOMBIE_4_MUERTO.png");
-        zom4[i].vida = 50;
-        zom4[i].vida_max = 50;
-        zom4[i].ataque = 10;
-        zom4[i].timerDano = 0.0f;
+        dep4[i].zom = LoadTexture("sprites/dep4_sheet.png");
+        dep4[i].sprite = LoadTexture("sprites/dep4.png");
+        dep4[i].muerto = LoadTexture("sprites/ZOMBIE_4_MUERTO.png");
+        dep4[i].vida = 50;
+        dep4[i].vida_max = 50;
+        dep4[i].ataque = 10;
+        dep4[i].timerDano = 0.0f;
 
         // Zombie nivel 1 sprites
-        zom1[i].pos.x = GetScreenWidth() / 2.0f;
-        zom1[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
+        dep1[i].pos.x = GetScreenWidth() / 2.0f;
+        dep1[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
-        zom1[i].anim.total_frames = 4;
-        zom1[i].timer = 0.0f;
-        zom1[i].anim.frame_actual = GetRandomValue(0, 3);
-        zom1[i].anim.timer = 0.0f;
-        zom1[i].anim.velAnim = 0.15f;
+        dep1[i].anim.total_frames = 4;
+        dep1[i].timer = 0.0f;
+        dep1[i].anim.frame_actual = GetRandomValue(0, 3);
+        dep1[i].anim.timer = 0.0f;
+        dep1[i].anim.velAnim = 0.15f;
         // recortes del spritesheet //
-        float anchoFrame = (float)zom1[i].zom.width / 4;
-        zom1[i].anim.frameRec = (Rectangle){
-            zom1[i].anim.frame_actual * anchoFrame,
-            0.0f, anchoFrame, (float)zom1[i].zom.height};
+        float anchoFrame = (float)dep1[i].zom.width / 4;
+        dep1[i].anim.frameRec = (Rectangle){
+            dep1[i].anim.frame_actual * anchoFrame,
+            0.0f, anchoFrame, (float)dep1[i].zom.height};
 
         // Zombie nivel 2 sprites
-        zom2[i].pos.x = GetScreenWidth() / 2.0f;
-        zom2[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
+        dep2[i].pos.x = GetScreenWidth() / 2.0f;
+        dep2[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
-        zom2[i].anim.total_frames = 4;
-        zom2[i].timer = 0.0f;
-        zom2[i].anim.frame_actual = GetRandomValue(0, 3);
-        zom2[i].anim.timer = 0.0f;
-        zom2[i].anim.velAnim = 0.15f;
+        dep2[i].anim.total_frames = 4;
+        dep2[i].timer = 0.0f;
+        dep2[i].anim.frame_actual = GetRandomValue(0, 3);
+        dep2[i].anim.timer = 0.0f;
+        dep2[i].anim.velAnim = 0.15f;
         // recortes del spritesheet //
-        float anchoF2 = (float)zom2[i].zom.width / 4;
-        zom2[i].anim.frameRec = (Rectangle){
-            zom2[i].anim.frame_actual * anchoF2,
-            0.0f, anchoF2, (float)zom2[i].zom.height};
+        float anchoF2 = (float)dep2[i].zom.width / 4;
+        dep2[i].anim.frameRec = (Rectangle){
+            dep2[i].anim.frame_actual * anchoF2,
+            0.0f, anchoF2, (float)dep2[i].zom.height};
 
         // Zombies nivel 3 sprites
-        zom3[i].pos.x = GetScreenWidth() / 2.0f;
-        zom3[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
+        dep3[i].pos.x = GetScreenWidth() / 2.0f;
+        dep3[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
-        zom3[i].anim.total_frames = 4;
-        zom3[i].timer = 0.0f;
-        zom3[i].anim.frame_actual = GetRandomValue(0, 3);
-        zom3[i].anim.timer = 0.0f;
-        zom3[i].anim.velAnim = 0.15f;
+        dep3[i].anim.total_frames = 4;
+        dep3[i].timer = 0.0f;
+        dep3[i].anim.frame_actual = GetRandomValue(0, 3);
+        dep3[i].anim.timer = 0.0f;
+        dep3[i].anim.velAnim = 0.15f;
         // recortes del spritesheet //
-        float anchoF3 = (float)zom3[i].zom.width / 4;
-        zom3[i].anim.frameRec = (Rectangle){
-            zom3[i].anim.frame_actual * anchoF3,
-            0.0f, anchoF3, (float)zom3[i].zom.height};
+        float anchoF3 = (float)dep3[i].zom.width / 4;
+        dep3[i].anim.frameRec = (Rectangle){
+            dep3[i].anim.frame_actual * anchoF3,
+            0.0f, anchoF3, (float)dep3[i].zom.height};
 
         // Zombie nivel 4 sprites
-        zom4[i].pos.x = GetScreenWidth() / 2.0f;
-        zom4[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
+        dep4[i].pos.x = GetScreenWidth() / 2.0f;
+        dep4[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
-        zom4[i].anim.total_frames = 4;
-        zom4[i].timer = 0.0f;
-        zom4[i].anim.frame_actual = GetRandomValue(0, 3);
-        zom4[i].anim.timer = 0.0f;
-        zom4[i].anim.velAnim = 0.15f;
+        dep4[i].anim.total_frames = 4;
+        dep4[i].timer = 0.0f;
+        dep4[i].anim.frame_actual = GetRandomValue(0, 3);
+        dep4[i].anim.timer = 0.0f;
+        dep4[i].anim.velAnim = 0.15f;
         // recortes del spritesheet //
-        float anchoF4 = (float)zom4[i].zom.width / 4;
-        zom4[i].anim.frameRec = (Rectangle){
-            zom4[i].anim.frame_actual * anchoF4,
-            0.0f, anchoF4, (float)zom4[i].zom.height};
+        float anchoF4 = (float)dep4[i].zom.width / 4;
+        dep4[i].anim.frameRec = (Rectangle){
+            dep4[i].anim.frame_actual * anchoF4,
+            0.0f, anchoF4, (float)dep4[i].zom.height};
     }
 
     // Inicializacion de Jefe Final.
-    zom4[6].sprite = LoadTexture("sprites/jefe.png");
-    zom4[6].muerto = LoadTexture("sprites/JEFE_MUERTO.png");
-    zom4[6].status = 1;
-    zom4[6].vida = 150;
-    zom4[6].vida_max = 150;
-    zom4[6].ataque = 12;
-    zom4[6].pos.x = GetScreenWidth() / 2.0f;
-    zom4[6].pos.y = GetScreenHeight() / 6.0f;
-    zom4[6].timerDano = 0.0f;
+    dep4[6].sprite = LoadTexture("sprites/jefe.png");
+    dep4[6].muerto = LoadTexture("sprites/JEFE_MUERTO.png");
+    dep4[6].status = 1;
+    dep4[6].vida = 150;
+    dep4[6].vida_max = 150;
+    dep4[6].ataque = 12;
+    dep4[6].pos.x = GetScreenWidth() / 2.0f;
+    dep4[6].pos.y = GetScreenHeight() / 6.0f;
+    dep4[6].timerDano = 0.0f;
 
     // Inicialización de posiciones de depredadores ************************************
-    init_zombies(zom1, 6, map);
-    init_zombies(zom2, 6, map);
-    init_zombies(zom3, 6, map);
-    init_zombies(zom4, 6, map);
+    init_depredadores(dep1, 6, map);
+    init_depredadores(dep2, 6, map);
+    init_depredadores(dep3, 6, map);
+    init_depredadores(dep4, 6, map);
 
     // Inicialización para créditos. ***************************************************
     Texture2D credits = LoadTexture("sprites/CREDITOS.png");
@@ -616,7 +616,7 @@ int main()
 
                             if (IsKeyPressed(KEY_ENTER))
                             {
-                                zom4[6].vida = 150;
+                                dep4[6].vida = 150;
                                 opcion = MENU_PRINCIPAL;
                                 band.nivel = 1; // SE REINICIA EL JUEGO
                             }
@@ -644,51 +644,51 @@ int main()
 
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom1, &depred, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, dep1, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel1(&band, &jugador, green, &map, zom1, &depred);
+                                        nivel1(&band, &jugador, green, &map, dep1, &depred);
                                     }
                                     break;
                                 case 2:
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom2, &depred, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, dep2, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel2(&band, &jugador, green, map, zom2, &depred);
+                                        nivel2(&band, &jugador, green, map, dep2, &depred);
                                     }
                                     break;
                                 case 3:
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom3, &depred, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, dep3, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel3(&band, &jugador, green, map, zom3, &depred);
+                                        nivel3(&band, &jugador, green, map, dep3, &depred);
                                     }
                                     break;
                                 case 4:
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom4, &depred, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, dep4, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel4(&band, &jugador, green, map, zom4, &depred);
+                                        nivel4(&band, &jugador, green, map, dep4, &depred);
                                     }
                                     break;
                                 case 5:
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom4, &depred, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, dep4, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel5(&band, &jugador, green, map, zom4, &depred);
+                                        nivel5(&band, &jugador, green, map, dep4, &depred);
                                     }
                                     break;
                                 }
@@ -928,7 +928,7 @@ int main()
     UnloadTexture(jugador.barra);
     UnloadSound(jugador.municion);
     UnloadSound(jugador.refug);
-    UnloadSound(jugador.zom_hit);
+    UnloadSound(jugador.dep_hit);
 
     for (int i = 1; i < 15; i++)
     {
@@ -953,9 +953,9 @@ int main()
     UnloadMusicStream(snd.refugio_m);
     UnloadMusicStream(snd.zom_corre);
 
-    UnloadTexture(zom4[6].zom);
-    UnloadTexture(zom4[6].sprite);
-    UnloadTexture(zom4[6].muerto);
+    UnloadTexture(dep4[6].zom);
+    UnloadTexture(dep4[6].sprite);
+    UnloadTexture(dep4[6].muerto);
 
     for (i = 0; i < 3; i++)
     {
@@ -968,18 +968,18 @@ int main()
 
     for (i = 0; i < 6; i++)
     {
-        UnloadTexture(zom1[i].zom);
-        UnloadTexture(zom1[i].sprite);
-        UnloadTexture(zom1[i].muerto);
-        UnloadTexture(zom2[i].zom);
-        UnloadTexture(zom2[i].sprite);
-        UnloadTexture(zom2[i].muerto);
-        UnloadTexture(zom3[i].zom);
-        UnloadTexture(zom3[i].sprite);
-        UnloadTexture(zom3[i].muerto);
-        UnloadTexture(zom4[i].zom);
-        UnloadTexture(zom4[i].sprite);
-        UnloadTexture(zom4[i].muerto);
+        UnloadTexture(dep1[i].zom);
+        UnloadTexture(dep1[i].sprite);
+        UnloadTexture(dep1[i].muerto);
+        UnloadTexture(dep2[i].zom);
+        UnloadTexture(dep2[i].sprite);
+        UnloadTexture(dep2[i].muerto);
+        UnloadTexture(dep3[i].zom);
+        UnloadTexture(dep3[i].sprite);
+        UnloadTexture(dep3[i].muerto);
+        UnloadTexture(dep4[i].zom);
+        UnloadTexture(dep4[i].sprite);
+        UnloadTexture(dep4[i].muerto);
     }
 
     for (i = 0; i < 9; i++)
@@ -1596,11 +1596,11 @@ void inventario(sTplayer *jugador, sTband *band, Texture2D inv, Texture2D cuadri
     // DrawText("PRESIONE TAB\nPARA SALIR", (int)(w * 0.75f), (int)(h * 0.75f), 45, BLACK);
 }
 //*********************************************************************
-void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy zombie[], int *depred)
+void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy depredador[], int *depred)
 {
     Rectangle ab = {0.0f, 0.0f, (float)map->camion.width, (float)map->camion.height};
 
-    map->msbloq = nivel_general(band, jugador, green, *map, zombie, depred);
+    map->msbloq = nivel_general(band, jugador, green, *map, depredador, depred);
 
     if (!jugador->niveles[0])
     {
@@ -1622,7 +1622,7 @@ void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy z
     DrawText("MISION: ENCUENTRA EL ARMA", 30, GetScreenHeight() * 0.95, 30, WHITE);
 }
 //*********************************************************************
-void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred)
+void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred)
 {
     if (!jugador->niveles[1])
     {
@@ -1634,10 +1634,10 @@ void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
         }
     }
 
-    nivel_general(band, jugador, green, map, zombie, depred);
+    nivel_general(band, jugador, green, map, depredador, depred);
 }
 //*********************************************************************
-void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred)
+void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred)
 {
     if (!jugador->niveles[2])
     {
@@ -1649,10 +1649,10 @@ void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
         }
     }
 
-    nivel_general(band, jugador, green, map, zombie, depred);
+    nivel_general(band, jugador, green, map, depredador, depred);
 }
 //*********************************************************************
-void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred)
+void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred)
 {
     if (!jugador->niveles[3])
     {
@@ -1664,12 +1664,12 @@ void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
         }
     }
 
-    nivel_general(band, jugador, green, map, zombie, depred);
+    nivel_general(band, jugador, green, map, depredador, depred);
 
     DrawText("MISION: SOBREVIVE", 30, GetScreenHeight() * 0.95, 30, WHITE);
 }
 //*********************************************************************
-void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred)
+void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred)
 {
     float w = (float)GetScreenWidth();
     float h = (float)GetScreenHeight();
@@ -1691,12 +1691,12 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
 
         for (int i = 0; i < 6; i++)
         {
-            mov_zombie_colision(&zombie[i], 1.0f, map.paredes, map.mParedes);
+            mov_depred_colision(&depredador[i], 1.0f, map.paredes, map.mParedes);
         }
     }
 
     Rectangle sourceRec = {0.0f, 0.0f, (float)jugador->player.width, (float)jugador->player.height};
-    Rectangle sourceJef = {0.0f, 0.0f, (float)zombie[6].sprite.width, (float)zombie[6].sprite.height};
+    Rectangle sourceJef = {0.0f, 0.0f, (float)depredador[6].sprite.width, (float)depredador[6].sprite.height};
 
     float nuevoAncho = 50.0f;
     float nuevoAlto = 80.0f;
@@ -1714,23 +1714,23 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
     // 2. Se dibujan los zombis encima del fondo
     for (int j = 0; j < 6; j++)
     {
-        if (zombie[j].status)
+        if (depredador[j].status)
         {
             // se llama la funcion para empezar el ciclo de los frames
-            animacion(&zombie[j].anim);
+            animacion(&depredador[j].anim);
 
-            Rectangle destinoRec = {zombie[j].pos.x, zombie[j].pos.y, nuevoAncho, nuevoAlto};
+            Rectangle destinoRec = {depredador[j].pos.x, depredador[j].pos.y, nuevoAncho, nuevoAlto};
 
             if (CheckCollisionRecs(destRec, destinoRec))
             {
                 band->batalla = 1;
                 *depred = j;
             }
-            DrawTexturePro(zombie[j].zom, zombie[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
+            DrawTexturePro(depredador[j].zom, depredador[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
         }
     }
 
-    Rectangle destinoJefe = {zombie[6].pos.x, zombie[6].pos.y, 110.0f, 130.0f};
+    Rectangle destinoJefe = {depredador[6].pos.x, depredador[6].pos.y, 110.0f, 130.0f};
 
     if (CheckCollisionRecs(destRec, destinoJefe))
     {
@@ -1738,7 +1738,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
         *depred = 6;
     }
 
-    DrawTexturePro(zombie[6].sprite, sourceJef, destinoJefe, origen, 0.0f, WHITE);
+    DrawTexturePro(depredador[6].sprite, sourceJef, destinoJefe, origen, 0.0f, WHITE);
 
     // Si toca la salida de arriba (índice 0), entra al refugio
     if (CheckCollisionRecs(destRec, map.salidas[0]))
