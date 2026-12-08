@@ -38,6 +38,17 @@ typedef enum _estados
     BATALLA_VICTORIA      // Secuencia de mensajes al derrotar al zombi
 } EstadoBatalla;
 
+typedef enum _estadosWhile
+{
+    MENU_PRINCIPAL,  // 0
+    CARGA_PARTIDA,  // 1
+    CONTINUAR,  // 2
+    CREDITOS,   // 3
+    FIN_JUEGO, // 4
+    HISTORIA_INICIAL,  // 5
+    SALIR // 6
+} estadoCiclo;
+
 typedef struct
 {
     Texture2D sheet;

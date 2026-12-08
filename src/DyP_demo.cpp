@@ -14,11 +14,11 @@ void menu_ajustes(sTajuste *ajustes, int *pausa);
 void menu_interno(sTband *band, Texture2D menu, Texture2D flecha);
 void refugio(sTband *band, sTplayer *jugador, sTmapa *map, Color green, Texture2D fondoRefugio);
 void inventario(sTplayer *jugador, sTband *band, Texture2D inv, Texture2D cuadrito, EstadoBatalla *estado);
-void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy zombie[], int *zom);
-void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom);
-void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom);
-void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom);
-void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom);
+void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy zombie[], int *depred);
+void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred);
+void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred);
+void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred);
+void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred);
 
 int main()
 {
@@ -60,8 +60,6 @@ int main()
         .timer = 0.0f,
         .activo = false};
 
-    
-
     // Inicialización de banderas ************************************
     sTband band;
     band.main = 0;
@@ -78,15 +76,23 @@ int main()
     jugador.pos.x = 1450.0f;
     jugador.pos.y = 730.0f;
     jugador.progreso = 0;
+    jugador.arma_actv = 1;
+    jugador.vida_max = 30;
+    jugador.vida = 30;
+    jugador.nivel = 1;
+    jugador.exp = 0;
+    jugador.dinero = 0;
+    jugador.timerDano = 0.0f;
+    jugador.timerAtaque = 0.0f;
 
     // Carga de texturas para el jugador
     jugador.player = LoadTexture("sprites/player.PNG");
     jugador.barra = LoadTexture("sprites/barra.png");
     jugador.relleno = LoadTexture("sprites/relleno_barra.png");
     jugador.bolsa_m = LoadTexture("sprites/bolsa_monedas.png");
-    
-// Efectos de sonido
-    jugador.refug = LoadSound("sounds/Entrada_Refugio.mp3"); 
+
+    // Efectos de sonido
+    jugador.refug = LoadSound("sounds/Entrada_Refugio.mp3");
     jugador.municion = LoadSound("sounds/Abre_municiones.mp3");
     jugador.zom_hit = LoadSound("sounds/Zombie_hit.mp3");
 
@@ -106,6 +112,19 @@ int main()
     snd.menu = LoadMusicStream("sounds/Menu.mp3");
     snd.refugio_m = LoadMusicStream("sounds/Refugio_Seguro.mp3");
 
+    // Inicialización
+    SetSoundVolume(jugador.zom_hit, 0.8f);
+    SetSoundVolume(jugador.refug, 0.8f);
+    SetSoundVolume(jugador.municion, 0.8f);
+    SetMusicVolume(snd.menu, 0.5f);
+    SetMusicVolume(snd.refugio_m, 0.5f);
+    SetMusicVolume(snd.zom_corre, 0.5f);
+    PlayMusicStream(snd.menu);
+    PlayMusicStream(snd.refugio_m);
+    PlayMusicStream(snd.zom_corre);
+    PauseMusicStream(snd.refugio_m);
+    PauseMusicStream(snd.zom_corre);
+
     // Inicialización y carga de mapa *********************************
     sTmapa map;
     map.mParedes = 4;
@@ -124,11 +143,38 @@ int main()
     map.fondo = LoadTexture("sprites/basefondo.png");
     map.menu_int = LoadTexture("sprites/menu_int.png");
     map.flecha = LoadTexture("sprites/flecha.png");
+    Texture2D fondoRefugio = LoadTexture("sprites/REFUGIO_FINAL.png");
+    Texture2D back_menu = LoadTexture("sprites/back_menu.png");
+    map.camion = LoadTexture("sprites/camion.png");
+    map.carro = LoadTexture("sprites/carro.png");
+    map.grieta = LoadTexture("sprites/grieta2.png");
+    // Obstáculos de mapa
+    Texture2D obst[5];
+    obst[0] = LoadTexture("sprites/latas.png");
+    obst[1] = LoadTexture("sprites/llantas.png");
+    obst[2] = LoadTexture("sprites/piedras.png");
+    obst[3] = LoadTexture("sprites/PIEDRA.png");
+    obst[4] = LoadTexture("sprites/moneda.png");
 
-    // Imagenes cargadas como Texturas 2D *****************************
+    map.msbloq = 4;
+    map.sBloq[0] = (Rectangle){0.0f, h * 0.388f, (float)map.carro.width * 4, (float)map.carro.height * 4};        // Carro
+    map.sBloq[1] = (Rectangle){w * 0.85f, h * 0.385f, (float)map.grieta.width * 3, (float)map.grieta.height * 3}; // Grieta
+    map.sBloq[2] = (Rectangle){w * 0.38f, h * 0.75f, (float)map.camion.width * 7, (float)map.camion.height * 7};  // Camion inf
+    map.sBloq[3] = (Rectangle){w * 0.38f, h * 0.0f, (float)map.camion.width * 7, (float)map.camion.height * 7};   // Camion sup
+
+    map.obstc[0] = (Rectangle){w * 0.25f, h * 0.4f, (float)obst[0].width * 2, (float)obst[0].height * 2}; // latas
+    map.obstc[1] = (Rectangle){w * 0.70f, h * 0.5f, (float)obst[1].width * 3, (float)obst[1].height * 3}; // llantas
+    map.obstc[2] = (Rectangle){w * 0.4f, h * 0.65f, (float)obst[2].width * 3, (float)obst[2].height * 3}; // piedras
+    map.obstc[3] = (Rectangle){w * 0.45f, h * 0.2f, (float)obst[3].width * 3, (float)obst[3].height * 3}; // piedra
+    map.obstc[4] = (Rectangle){w * 0.6f, h * 0.55f, (float)obst[4].width * 2, (float)obst[4].height * 2}; // moneda
+
+    // Inicialización de inventario y objetos (items) ************************************
+    char mon[15];
     Texture2D inv = LoadTexture("sprites/inventario.png");
     Texture2D cofre = LoadTexture("sprites/COFRE_INVENTARIO.png");
     Texture2D cuadrito = LoadTexture("sprites/cuadrito.png");
+
+    // Carga de items
     jugador.item[CUCH] = LoadTexture("sprites/cuchillo1.png");
     jugador.item[MAG] = LoadTexture("sprites/magnum.png");
     jugador.item[MAU] = LoadTexture("sprites/mauser_c96.png");
@@ -144,56 +190,24 @@ int main()
     jugador.item[CARTMP] = LoadTexture("sprites/CAR_AZ.png");
     jugador.item[CARRIF] = LoadTexture("sprites/CAR_V.png");
 
-    
-    Texture2D fondoRefugio = LoadTexture("sprites/REFUGIO_FINAL.png");
-    Texture2D back_menu = LoadTexture("sprites/back_menu.png");
-    
-    Texture2D credits = LoadTexture("sprites/CREDITOS.png");
-    zom4[6].sprite = LoadTexture("sprites/jefe.png");
-    zom4[6].muerto = LoadTexture("sprites/JEFE_MUERTO.png");
+    // Ajustes e inicialización de inventario
+    for (int r = 0; r < 5; r++)
+    {
+        band.obst[r] = 1;
+        jugador.niveles[r] = 0;
+    }
+    for (int n = 0; n < 16; n++)
+    {
+        jugador.mochila[n] = 0;
+    }
 
-    map.camion = LoadTexture("sprites/camion.png");
-    map.carro = LoadTexture("sprites/carro.png");
-    map.grieta = LoadTexture("sprites/grieta2.png");
-
-
-    // Imagenes de mapa
-    Texture2D obst[5];
-    obst[0] = LoadTexture("sprites/latas.png");
-    obst[1] = LoadTexture("sprites/llantas.png");
-    obst[2] = LoadTexture("sprites/piedras.png");
-    obst[3] = LoadTexture("sprites/PIEDRA.png");
-    obst[4] = LoadTexture("sprites/moneda.png");
-
+    // Carga de historia/contexto inicial *****************************
     Texture historia[3];
     historia[0] = LoadTexture("sprites/ahis1.png");
     historia[1] = LoadTexture("sprites/ahis2.png");
     historia[2] = LoadTexture("sprites/ahis3.png");
 
-    SetSoundVolume(jugador.zom_hit, 0.8f);
-    SetSoundVolume(jugador.refug, 0.8f);
-    SetSoundVolume(jugador.municion, 0.8f);
-    SetMusicVolume(snd.menu, 0.5f);
-    SetMusicVolume(snd.refugio_m, 0.5f);
-    SetMusicVolume(snd.zom_corre, 0.5f);
-    PlayMusicStream(snd.menu);
-    PlayMusicStream(snd.refugio_m);
-    PlayMusicStream(snd.zom_corre);
-    PauseMusicStream(snd.refugio_m);
-    PauseMusicStream(snd.zom_corre);
-
-    map.msbloq = 4;
-    map.sBloq[0] = (Rectangle){0.0f, h * 0.388f, (float)map.carro.width * 4, (float)map.carro.height * 4};        // Carro
-    map.sBloq[1] = (Rectangle){w * 0.85f, h * 0.385f, (float)map.grieta.width * 3, (float)map.grieta.height * 3}; // Grieta
-    map.sBloq[2] = (Rectangle){w * 0.38f, h * 0.75f, (float)map.camion.width * 7, (float)map.camion.height * 7};  // Camion inf
-    map.sBloq[3] = (Rectangle){w * 0.38f, h * 0.0f, (float)map.camion.width * 7, (float)map.camion.height * 7};   // Camion sup
-
-    map.obstc[0] = (Rectangle){w * 0.25f, h * 0.4f, (float)obst[0].width * 2, (float)obst[0].height * 2}; // latas
-    map.obstc[1] = (Rectangle){w * 0.70f, h * 0.5f, (float)obst[1].width * 3, (float)obst[1].height * 3}; // llantas
-    map.obstc[2] = (Rectangle){w * 0.4f, h * 0.65f, (float)obst[2].width * 3, (float)obst[2].height * 3}; // piedras
-    map.obstc[3] = (Rectangle){w * 0.45f, h * 0.2f, (float)obst[3].width * 3, (float)obst[3].height * 3}; // piedra
-    map.obstc[4] = (Rectangle){w * 0.6f, h * 0.55f, (float)obst[4].width * 2, (float)obst[4].height * 2}; // moneda
-
+    // Inicialización de armas *****************************************
     sTitem armas[9];
 
     // cuchillo 1
@@ -243,23 +257,6 @@ int main()
     armas[8].ataque = 35;
     armas[8].capacidad = 15;
 
-    sTpcombate pant_combate;
-    pant_combate.fondo = LoadTexture("sprites/f_bat.png");
-    pant_combate.menu = LoadTexture("sprites/menu_combate.png");
-    pant_combate.bloque = LoadTexture("sprites/block.png");
-
-    // arma activa
-    jugador.arma_actv = 1;
-    int zom = 0;
-    char mon[15];
-    jugador.vida_max = 30;
-    jugador.vida = 30;
-    jugador.nivel = 1;
-    jugador.exp = 0;
-    jugador.dinero = 0;
-    jugador.timerDano = 0.0f;
-    jugador.timerAtaque = 0.0f;
-
     // Armas de fuego (1 a 8)
     for (int k = 0; k <= 8; k++)
     {
@@ -274,7 +271,14 @@ int main()
         }
     }
 
-    // Inicialización de enemigos por vectores
+    // Carga de pantalla de combate y recursos **********************************
+    sTpcombate pant_combate;
+    pant_combate.fondo = LoadTexture("sprites/f_bat.png");
+    pant_combate.menu = LoadTexture("sprites/menu_combate.png");
+    pant_combate.bloque = LoadTexture("sprites/block.png");
+
+    // Inicialización de enemigos por vectores **********************************
+    int depred = 0;
     sTenemy zom1[6];
     sTenemy zom2[6];
     sTenemy zom3[6];
@@ -381,6 +385,8 @@ int main()
     }
 
     // Inicializacion de Jefe Final.
+    zom4[6].sprite = LoadTexture("sprites/jefe.png");
+    zom4[6].muerto = LoadTexture("sprites/JEFE_MUERTO.png");
     zom4[6].status = 1;
     zom4[6].vida = 150;
     zom4[6].vida_max = 150;
@@ -389,14 +395,14 @@ int main()
     zom4[6].pos.y = GetScreenHeight() / 6.0f;
     zom4[6].timerDano = 0.0f;
 
-    // Inicialización de posiciones de depredadores
+    // Inicialización de posiciones de depredadores ************************************
     init_zombies(zom1, 6, map);
     init_zombies(zom2, 6, map);
     init_zombies(zom3, 6, map);
     init_zombies(zom4, 6, map);
 
-
-    // Inicialización para créditos.
+    // Inicialización para créditos. ***************************************************
+    Texture2D credits = LoadTexture("sprites/CREDITOS.png");
     int textoActual = 1;
     float reloj = 0.0f;      // Cuenta cuántos segundos lleva el texto actual en pantalla
     float duracion = 3.5f;   // Cada texto durará 1.5 segundos en total
@@ -404,27 +410,37 @@ int main()
     float tiempoQueFalta;
     float transicion;
 
-    // Ajustes inventario
-    for (int r = 0; r < 5; r++)
+    // Loop principal con estados
+    estadoCiclo opcion = MENU_PRINCIPAL;
+    while (!WindowShouldClose() && opcion != SALIR)
     {
-        band.obst[r] = 1;
-        jugador.niveles[r] = 0;
-    }
-    for (int n = 0; n < 16; n++)
-    {
-        jugador.mochila[n] = 0;
-    }
-    for (int m = 0; m < 24; m++)
-    {
-        jugador.cofre[m] = BOTI;
-    }
-
-    // Loop principal
-    while (!WindowShouldClose() && band.main != 6)
-    {
+        switch (band.main)
+        {
+        case 0:
+            opcion = MENU_PRINCIPAL;
+            break;
+        case 1:
+            opcion = CARGA_PARTIDA;
+            break;
+        case 2:
+            opcion = CONTINUAR;
+            break;
+        case 3:
+            opcion = CREDITOS;
+            break;
+        case 4:
+            opcion = FIN_JUEGO;
+            break;
+        case 5:
+            opcion = HISTORIA_INICIAL;
+            break;
+        case 6:
+            opcion = SALIR;
+            break;
+        }
         BeginDrawing();
         ClearBackground(BLACK);
-        if (band.main == 0) // Menu principal
+        if (opcion == MENU_PRINCIPAL) // Menu principal
         {
             PauseMusicStream(snd.refugio_m);
             PauseMusicStream(snd.zom_corre);
@@ -438,7 +454,7 @@ int main()
         }
         else
         {
-            if (band.main == 1)
+            if (opcion == CARGA_PARTIDA)
             {
                 FILE *arch1, *arch2;
                 sTguard datos1, datos2;
@@ -513,7 +529,7 @@ int main()
             }
             else
             {
-                if (band.main == 5)
+                if (opcion == HISTORIA_INICIAL)
                 {
                     reloj += GetFrameTime();
                     transicion = 1.0f;
@@ -543,11 +559,11 @@ int main()
                 }
                 else
                 {
-                    if (band.main == 3) // Creditos
+                    if (opcion == CREDITOS) // Creditos
                     {
                         if (IsKeyPressed(KEY_TAB))
                         {
-                            band.main = 0;
+                            opcion = MENU_PRINCIPAL;
                         }
 
                         PauseMusicStream(snd.zom_corre);
@@ -583,7 +599,7 @@ int main()
                     }
                     else
                     {
-                        if (band.main == 4)
+                        if (opcion == FIN_JUEGO)
                         {
                             // --- ESTADO: GAME OVER ---
                             PauseMusicStream(snd.zom_corre);
@@ -601,7 +617,7 @@ int main()
                             if (IsKeyPressed(KEY_ENTER))
                             {
                                 zom4[6].vida = 150;
-                                band.main = 0;
+                                opcion = MENU_PRINCIPAL;
                                 band.nivel = 1; // SE REINICIA EL JUEGO
                             }
                         }
@@ -628,51 +644,51 @@ int main()
 
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom1, &zom, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom1, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel1(&band, &jugador, green, &map, zom1, &zom);
+                                        nivel1(&band, &jugador, green, &map, zom1, &depred);
                                     }
                                     break;
                                 case 2:
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom2, &zom, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom2, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel2(&band, &jugador, green, map, zom2, &zom);
+                                        nivel2(&band, &jugador, green, map, zom2, &depred);
                                     }
                                     break;
                                 case 3:
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom3, &zom, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom3, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel3(&band, &jugador, green, map, zom3, &zom);
+                                        nivel3(&band, &jugador, green, map, zom3, &depred);
                                     }
                                     break;
                                 case 4:
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom4, &zom, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom4, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel4(&band, &jugador, green, map, zom4, &zom);
+                                        nivel4(&band, &jugador, green, map, zom4, &depred);
                                     }
                                     break;
                                 case 5:
                                     if (band.batalla)
                                     {
-                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom4, &zom, pant_combate, &estado, animaciones);
+                                        batalla(&posf, &band, green, map.flecha, &jugador, armas, zom4, &depred, pant_combate, &estado, animaciones);
                                     }
                                     else
                                     {
-                                        nivel5(&band, &jugador, green, map, zom4, &zom);
+                                        nivel5(&band, &jugador, green, map, zom4, &depred);
                                     }
                                     break;
                                 }
@@ -1580,11 +1596,11 @@ void inventario(sTplayer *jugador, sTband *band, Texture2D inv, Texture2D cuadri
     // DrawText("PRESIONE TAB\nPARA SALIR", (int)(w * 0.75f), (int)(h * 0.75f), 45, BLACK);
 }
 //*********************************************************************
-void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy zombie[], int *zom)
+void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy zombie[], int *depred)
 {
     Rectangle ab = {0.0f, 0.0f, (float)map->camion.width, (float)map->camion.height};
 
-    map->msbloq = nivel_general(band, jugador, green, *map, zombie, zom);
+    map->msbloq = nivel_general(band, jugador, green, *map, zombie, depred);
 
     if (!jugador->niveles[0])
     {
@@ -1606,7 +1622,7 @@ void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy z
     DrawText("MISION: ENCUENTRA EL ARMA", 30, GetScreenHeight() * 0.95, 30, WHITE);
 }
 //*********************************************************************
-void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom)
+void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred)
 {
     if (!jugador->niveles[1])
     {
@@ -1618,10 +1634,10 @@ void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
         }
     }
 
-    nivel_general(band, jugador, green, map, zombie, zom);
+    nivel_general(band, jugador, green, map, zombie, depred);
 }
 //*********************************************************************
-void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom)
+void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred)
 {
     if (!jugador->niveles[2])
     {
@@ -1633,10 +1649,10 @@ void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
         }
     }
 
-    nivel_general(band, jugador, green, map, zombie, zom);
+    nivel_general(band, jugador, green, map, zombie, depred);
 }
 //*********************************************************************
-void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom)
+void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred)
 {
     if (!jugador->niveles[3])
     {
@@ -1648,12 +1664,12 @@ void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
         }
     }
 
-    nivel_general(band, jugador, green, map, zombie, zom);
+    nivel_general(band, jugador, green, map, zombie, depred);
 
     DrawText("MISION: SOBREVIVE", 30, GetScreenHeight() * 0.95, 30, WHITE);
 }
 //*********************************************************************
-void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *zom)
+void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zombie[], int *depred)
 {
     float w = (float)GetScreenWidth();
     float h = (float)GetScreenHeight();
@@ -1708,7 +1724,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
             if (CheckCollisionRecs(destRec, destinoRec))
             {
                 band->batalla = 1;
-                *zom = j;
+                *depred = j;
             }
             DrawTexturePro(zombie[j].zom, zombie[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
         }
@@ -1719,7 +1735,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy zo
     if (CheckCollisionRecs(destRec, destinoJefe))
     {
         band->batalla = 1;
-        *zom = 6;
+        *depred = 6;
     }
 
     DrawTexturePro(zombie[6].sprite, sourceJef, destinoJefe, origen, 0.0f, WHITE);
