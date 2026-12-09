@@ -428,14 +428,14 @@ void mov_flechita(Vector2 *posf, sTband *band)
     {
         if (band->menu == 1)
         {
-            if (band->nivel == 0)
+            /*if (band->nivel == 0)
             {
                 band->main = 1;
             }
             else
-            {
+            {*/
                 band->main = 2;
-            }
+            //}
 
             band->refugio = 0; // Por si regresaste al menú estando dentro del refugio
             band->batalla = 0; // Por si regresaste estando en batalla
@@ -1298,8 +1298,8 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
     Rectangle izq = {0.0f, 0.0f, (float)map.carro.width, (float)map.carro.height};   // Izquierda sprite
     Rectangle der = {0.0f, 0.0f, (float)map.grieta.width, (float)map.grieta.height}; // Derecha sprite
 
-    float nuevoAncho = 50.0f;
-    float nuevoAlto = 80.0f;
+    float nuevoAncho = 80.0f;
+    float nuevoAlto = 100.0f;
     Rectangle sourceRec = {0.0f, 0.0f, (float)jugador->player.width, (float)jugador->player.height};
     Rectangle destRec = {jugador->pos.x, jugador->pos.y, nuevoAncho, nuevoAlto};
 
