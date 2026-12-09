@@ -72,7 +72,7 @@ int main()
     band.pausa = 0;
     band.inv = 0;
 
-    // Inicialización de robot-jugador *******************************
+    // Inicialización de rob-jugador *******************************
     sTplayer jugador;
     // -> iniciar con 1450x y 730y, -> salir 1600x y 845y, -> creditos 1520x y 948y
     jugador.pos.x = 1450.0f;
@@ -95,7 +95,7 @@ int main()
 
     // Efectos de sonido
     jugador.refug = LoadSound("sounds/Entrada_Refugio.mp3");
-    jugador.dep_hit = LoadSound("sounds/Zombie_hit.mp3");
+    jugador.dep_hit = LoadSound("sounds/hit.mp3");
 
     // Inicialización y carga de sonidos ******************************
     sTsnd snd;
@@ -109,21 +109,24 @@ int main()
     ajustes.ajustes = LoadTexture("sprites/ajustes.png");
     ajustes.vol = LoadTexture("sprites/vol.png");
     ajustes.brillo = LoadTexture("sprites/brillo.png");
-    snd.zom_corre = LoadMusicStream("sounds/Correr_zombies_nivel.mp3");
+    snd.b_corre = LoadMusicStream("sounds/Correr_nivel.mp3");
     snd.menu = LoadMusicStream("sounds/Menu.mp3");
     snd.refugio_m = LoadMusicStream("sounds/Refugio_Seguro.mp3");
+    Music iniciosong = LoadMusicStream("sounds/inicio.mp3");
 
     // Inicialización
     SetSoundVolume(jugador.dep_hit, 0.8f);
     SetSoundVolume(jugador.refug, 0.8f);
     SetMusicVolume(snd.menu, 0.5f);
     SetMusicVolume(snd.refugio_m, 0.5f);
-    SetMusicVolume(snd.zom_corre, 0.5f);
+    SetMusicVolume(snd.b_corre, 0.5f);
     PlayMusicStream(snd.menu);
     PlayMusicStream(snd.refugio_m);
-    PlayMusicStream(snd.zom_corre);
+    PlayMusicStream(snd.b_corre);
+    PlayMusicStream(iniciosong);
+    PauseMusicStream(iniciosong);
     PauseMusicStream(snd.refugio_m);
-    PauseMusicStream(snd.zom_corre);
+    PauseMusicStream(snd.b_corre);
 
     // Inicialización y carga de mapa *********************************
     sTmapa map;
@@ -205,38 +208,38 @@ int main()
     sTitem armas[9];
 
     // cuchillo 1
-    armas[0].icono = LoadTexture("sprites/carne_1.png");
+    armas[0].icono = LoadTexture("sprites/hoja.png");
     armas[0].sprite = LoadTexture("sprites/cuchillo_sprite.png");
     armas[0].ataque = 3;
     armas[0].capacidad = 1;
     // cuchillo 2
-    armas[1].icono = LoadTexture("sprites/carne_2.png");
+    armas[1].icono = LoadTexture("sprites/hoja2.png");
     armas[1].sprite = LoadTexture("sprites/cuchillo_sprite.png");
     armas[1].ataque = 3;
     armas[1].capacidad = 1;
     // pistola 1
-    armas[2].icono = LoadTexture("sprites/carne_3.png");
+    armas[2].icono = LoadTexture("sprites/hoja3.png");
     armas[2].sprite = LoadTexture("sprites/c96_sprite.png");
     armas[2].ataque = 8;
     armas[2].capacidad = 15;
     // pistola 2
-    armas[3].icono = LoadTexture("sprites/mauser_c96.png");
+    armas[3].icono = LoadTexture("sprites/carne_1.png");
     armas[3].sprite = LoadTexture("sprites/c96_sprite.png");
     armas[3].ataque = 8;
     armas[3].capacidad = 15;
 
     // pistola 3
-    armas[4].icono = LoadTexture("sprites/magnum.png");
+    armas[4].icono = LoadTexture("sprites/carne_2.png");
     armas[4].sprite = LoadTexture("sprites/magnum_sprite.png");
     armas[4].ataque = 10;
     armas[4].capacidad = 20;
     // tmp
-    armas[5].icono = LoadTexture("sprites/tmp.png");
+    armas[5].icono = LoadTexture("sprites/carne_3.png");
     armas[5].sprite = LoadTexture("sprites/tmp_sprite.png");
     armas[5].ataque = 3;
     armas[5].capacidad = 50;
     // escopeta 1
-    armas[6].icono = LoadTexture("sprites/escopeta_1.png");
+    armas[6].icono = LoadTexture("sprites/desc.png");
     armas[6].sprite = LoadTexture("sprites/escopeta_sprite.png");
     armas[6].ataque = 12;
     armas[6].capacidad = 5;
@@ -276,6 +279,11 @@ int main()
         dep3[i].status = 1;
         dep4[i].status = 1;
         dep5[i].status = 1;
+        dep1[i].tipo = 1;
+        dep2[i].tipo = 2;
+        dep3[i].tipo = 3;
+        dep4[i].tipo = 4;
+        dep5[i].tipo = 5;
 
         dep1[i].barra[0] = LoadTexture("sprites/barra1.png");
         dep2[i].barra[0] = LoadTexture("sprites/barra1.png");
@@ -330,7 +338,7 @@ int main()
         dep5[i].ataque = 10;
         dep5[i].timerDano = 0.0f;
 
-        // Zombie nivel 1 sprites
+        // bbie nivel 1 sprites
         dep1[i].pos.x = GetScreenWidth() / 2.0f;
         dep1[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
@@ -345,7 +353,7 @@ int main()
             dep1[i].anim.frame_actual * anchoFrame,
             0.0f, anchoFrame, (float)dep1[i].dep.height};
 
-        // Zombie nivel 2 sprites
+        // bbie nivel 2 sprites
         dep2[i].pos.x = GetScreenWidth() / 2.0f;
         dep2[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
@@ -360,7 +368,7 @@ int main()
             dep2[i].anim.frame_actual * anchoF2,
             0.0f, anchoF2, (float)dep2[i].dep.height};
 
-        // Zombies nivel 3 sprites
+        // bbies nivel 3 sprites
         dep3[i].pos.x = GetScreenWidth() / 2.0f;
         dep3[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
@@ -375,7 +383,7 @@ int main()
             dep3[i].anim.frame_actual * anchoF3,
             0.0f, anchoF3, (float)dep3[i].dep.height};
 
-        // Zombie nivel 4 sprites
+        // bbie nivel 4 sprites
         dep4[i].pos.x = GetScreenWidth() / 2.0f;
         dep4[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
@@ -390,7 +398,7 @@ int main()
             dep4[i].anim.frame_actual * anchoF4,
             0.0f, anchoF4, (float)dep4[i].dep.height};
 
-        // Zombie nivel 4 sprites
+        // bbie nivel 4 sprites
         dep5[i].pos.x = GetScreenWidth() / 2.0f;
         dep5[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
         // animacion inicio //
@@ -415,9 +423,9 @@ int main()
     dep5[6].pos.x = GetScreenWidth() / 2.0f;
     dep5[6].pos.y = GetScreenHeight() / 6.0f;
     dep5[6].timerDano = 0.0f;
-    dep5[i].barra[2] = LoadTexture("sprites/barra3.png");
-    dep5[i].barra[1] = LoadTexture("sprites/barra2.png");
-    dep5[i].barra[0] = LoadTexture("sprites/barra1.png");
+    dep5[6].barra[2] = LoadTexture("sprites/barra3.png");
+    dep5[6].barra[1] = LoadTexture("sprites/barra2.png");
+    dep5[6].barra[0] = LoadTexture("sprites/barra1.png");
 
     // Inicialización de posiciones de depredadores ************************************
     init_depredadores(dep1, 6, map);
@@ -462,6 +470,7 @@ int main()
             opcion = FIN_JUEGO;
             break;
         case 5:
+            ResumeMusicStream(iniciosong);
             opcion = HISTORIA_INICIAL;
             break;
         case 6:
@@ -476,7 +485,7 @@ int main()
         if (opcion == MENU_PRINCIPAL) // Menu principal
         {
             PauseMusicStream(snd.refugio_m);
-            PauseMusicStream(snd.zom_corre);
+            PauseMusicStream(snd.b_corre);
             ResumeMusicStream(snd.menu);
             UpdateMusicStream(snd.menu);
             menu_principal(&posf, &band, green, map.flecha, back_menu);
@@ -606,12 +615,13 @@ int main()
                 {
                     if (opcion == CREDITOS) // Creditos
                     {
+                        PlayMusicStream(snd.b_corre);
                         if (IsKeyPressed(KEY_TAB))
                         {
                             band.main = MENU_PRINCIPAL;
                         }
 
-                        PauseMusicStream(snd.zom_corre);
+                        PauseMusicStream(snd.b_corre);
                         PlayMusicStream(snd.refugio_m);
                         PauseMusicStream(snd.menu);
                         reloj += GetFrameTime();
@@ -647,7 +657,7 @@ int main()
                         if (opcion == FIN_JUEGO)
                         {
                             // --- ESTADO: GAME OVER ---
-                            PauseMusicStream(snd.zom_corre);
+                            PauseMusicStream(snd.b_corre);
                             PauseMusicStream(snd.refugio_m);
 
                             // PRIMERO SE DIBUJA EL FONDO
@@ -768,7 +778,7 @@ int main()
                                     // NOMBRE DEL ANIMAL: Justo debajo de animal
                                     int tamNombre = (int)(manH * 0.026f);
                                     int anchoNombre = MeasureText(nombreAnimal, tamNombre);
-                                    DrawText(nombreAnimal, (int)(manX + (manW - anchoNombre) / 2.0f) - 75, (int)(manY + manH * 0.562f), tamNombre, tinta);
+                                    DrawText(nombreAnimal, (int)(manX + (manW - anchoNombre) / 2.0f), (int)(manY + manH * 0.562f) - 30, tamNombre, tinta);
 
                                     // LAS 3 PALABRAS: Alineadas a la derecha de cada etiqueta dentro de los 3 recuadros
                                     int tamDato = (int)(manH * 0.032f);
@@ -798,7 +808,7 @@ int main()
                                 if (band.refugio)
                                 {
                                     PauseMusicStream(snd.menu);
-                                    PauseMusicStream(snd.zom_corre);
+                                    PauseMusicStream(snd.b_corre);
                                     ResumeMusicStream(snd.refugio_m);
                                     UpdateMusicStream(snd.refugio_m);
                                     refugio(&band, &jugador, &map, green, fondoRefugio);
@@ -807,8 +817,9 @@ int main()
                                 {
                                     PauseMusicStream(snd.menu);
                                     PauseMusicStream(snd.refugio_m);
-                                    ResumeMusicStream(snd.zom_corre);
-                                    UpdateMusicStream(snd.zom_corre);
+                                    PauseMusicStream(iniciosong);
+                                    ResumeMusicStream(snd.b_corre);
+                                    UpdateMusicStream(snd.b_corre);
                                     switch (band.nivel)
                                     {
                                     case 1:
@@ -916,6 +927,14 @@ int main()
                             sprintf(mon, "X %d", jugador.dinero);
                             DrawText(mon, 110, 120, 45, WHITE);
                             DrawText("Tecla A para cambiar de arma.", w * 0.70, h * 0.95, 35, WHITE);
+                            if(band.batalla == 0)
+                            {
+                                DrawText("[M] Para abrir MANUAL.", w * 0.76, h * 0.20, 35, WHITE);
+                            }
+                            else
+                            {
+                                DrawText("[M] Para abrir MANUAL.", w * 0.76, h * 0.40, 35, WHITE);
+                            }
                         }
 
                         if (band.inv == 1) // Acceder al inventario personal (Capacidad local)
@@ -934,6 +953,14 @@ int main()
                                 band.pausa = 0;
                                 band.menu = 1;
                             }
+                            if(band.batalla == 0)
+                            {
+                                DrawText("TAB para SALIR.", w * 0.78, h * 0.25, 35, WHITE);
+                            }
+                            else
+                            {
+                                DrawText("TAB para SALIR.", w * 0.78, h * 0.45, 35, WHITE);
+                            }
                         }
                         else
                         {
@@ -947,12 +974,28 @@ int main()
                                 {
                                     menu_ajustes(&ajustes, &band.pausa);
                                 }
+                               if (band.batalla == 0)
+                                {
+                                    DrawText("TAB para SALIR.", w * 0.78, h * 0.25, 35, WHITE);
+                                }
+                                else
+                                {
+                                    DrawText("TAB para SALIR.", w * 0.78, h * 0.45, 35, WHITE);
+                                }
                             }
                             else
                             {
                                 if (IsKeyPressed(KEY_TAB)) // Solo abre menu_interno
                                 {
                                     band.pausa = 1;
+                                }
+                                if (band.batalla == 0)
+                                {
+                                    DrawText("TAB para abrir MENU.", w * 0.78, h * 0.25, 35, WHITE);
+                                }
+                                else
+                                {
+                                    DrawText("TAB para abrir MENU.", w * 0.78, h * 0.45, 35, WHITE);
                                 }
                             }
                         }
@@ -1093,7 +1136,7 @@ int main()
     UnloadTexture(credits);
     UnloadMusicStream(snd.menu);
     UnloadMusicStream(snd.refugio_m);
-    UnloadMusicStream(snd.zom_corre);
+    UnloadMusicStream(snd.b_corre);
 
     UnloadTexture(dep5[6].dep);
     UnloadTexture(dep5[6].sprite);
@@ -1870,7 +1913,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
 
     if (!band->pausa)
     {
-        // Movimientos de jugador y zombis
+        // Movimientos de jugador y bbis
         mov_jugador_colision(&(jugador->pos), map.paredes, map.mParedes, map.sBloq, map.msbloq);
 
         for (int i = 0; i < 6; i++)
@@ -1895,7 +1938,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
     DrawTexturePro(map.fondo, sourceBackground, destBackground, origen, 0.0f, WHITE);
     DrawTexturePro(jugador->player, sourceRec, destRec, origen, 0.0f, WHITE);
 
-    // 2. Se dibujan los zombis encima del fondo
+    // 2. Se dibujan los bbis encima del fondo
     for (int j = 0; j < 6; j++)
     {
         if (depredador[j].status)
@@ -1910,7 +1953,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
                 band->batalla = 1;
                 *depred = j;
             }
-            DrawTexturePro(depredador[j].zom, depredador[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
+            DrawTexturePro(depredador[j].b, depredador[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
         }
     }
 

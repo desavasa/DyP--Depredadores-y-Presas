@@ -99,7 +99,7 @@ typedef struct _inv
 typedef struct _sonidos
 {
     Music menu;
-    Music zom_corre;
+    Music b_corre;
     Music refugio_m;
 } sTsnd;
 
@@ -125,6 +125,7 @@ typedef struct _player
 {
     int vida_max;
     int vida;
+    int efectivo;
     int nivel;
     int exp;
     int arma_actv;
@@ -583,13 +584,68 @@ void ataque_jugador(sTplayer *jugador, sTenemy *depredador, sTitem armas[])
 {
     sTitem *arma = &armas[jugador->arma_actv];
     int dano = 0;
+    jugador->efectivo = 0;
 
-    if (arma->carga > 0)
+    if (depredador->tipo == 1)
     {
-        dano = arma->ataque + GetRandomValue(10, 15);
-        if (jugador->arma_actv > 1)
+        if (jugador->arma_actv == 6)
         {
-            arma->carga -= 1;
+            dano = arma->ataque + GetRandomValue(10, 15);
+            jugador->efectivo = 1;
+        }
+    }
+    else
+    {
+        if (depredador->tipo == 2)
+        {
+            if (jugador->arma_actv > 0)
+            {
+                if (jugador->arma_actv <= 2)
+                {
+                    dano = arma->ataque + GetRandomValue(10, 15);
+                    jugador->efectivo = 1;
+                }
+            }
+        }
+        else
+        {
+            if (depredador->tipo == 3)
+            {
+                if (jugador->arma_actv > 2)
+                {
+                    if (jugador->arma_actv <= 5)
+                    {
+                        dano = arma->ataque + GetRandomValue(10, 15);
+                        jugador->efectivo = 1;
+                    }
+                }
+            }
+            else
+            {
+                if (depredador->tipo == 4)
+                {
+                    if (jugador->arma_actv > 2)
+                    {
+                        if (jugador->arma_actv <= 5)
+                        {
+                            dano = arma->ataque + GetRandomValue(10, 15);
+                            jugador->efectivo = 1;
+                        }
+                    }
+                }
+                else
+                {
+                    if (depredador->tipo == 5)
+                    {
+                        if (jugador->arma_actv == 6)
+                        {
+
+                            dano = arma->ataque + GetRandomValue(10, 15);
+                            jugador->efectivo = 1;
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -784,6 +840,7 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
                 }
             }
         }
+        DrawText("¡Descubre la comida que necesita!", GetScreenWidth() * 0.60, GetScreenHeight() * 0.55, 35, WHITE);
         break;
     }
     case BATALLA_ANIM_JUGADOR:
@@ -1310,7 +1367,6 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
                 jugador->mochila[busq] = PILA2;
                 band->obst[0] = 0;
             }
-            
         }
     }
     else
