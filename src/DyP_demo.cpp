@@ -994,11 +994,25 @@ int main()
                                 }
                                 if (band.batalla == 0)
                                 {
-                                    DrawText("TAB para abrir MENU.", w * 0.78, h * 0.25, 35, WHITE);
+                                    if (band.main == MANUAL)
+                                    {
+                                        DrawText("TAB para SALIR.", w * 0.78, h * 0.25, 35, WHITE);
+                                    }
+                                    else
+                                    {
+                                        DrawText("TAB para abrir MENU.", w * 0.78, h * 0.25, 35, WHITE);
+                                    }
                                 }
                                 else
                                 {
-                                    DrawText("TAB para abrir MENU.", w * 0.78, h * 0.45, 35, WHITE);
+                                    if (band.main == MANUAL)
+                                    {
+                                        DrawText("TAB para SALIR.", w * 0.78, h * 0.25, 35, WHITE);
+                                    }
+                                    else
+                                    {
+                                        DrawText("TAB para abrir MENU.", w * 0.78, h * 0.25, 35, WHITE);
+                                    }
                                 }
                             }
                         }
