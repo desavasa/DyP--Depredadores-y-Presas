@@ -22,7 +22,8 @@ typedef enum objetos
     CARNE2 = 5,
     CARNE3 = 6,
     MATDESC = 7,
-    PILAS = 8
+    PILA1 = 8,
+    PILA2 = 9
 } objeto;
 
 typedef enum _estados
@@ -35,13 +36,14 @@ typedef enum _estados
 
 typedef enum _estadosWhile
 {
-    MENU_PRINCIPAL,  // 0
-    CARGA_PARTIDA,  // 1
-    CONTINUAR,  // 2
-    CREDITOS,   // 3
-    FIN_JUEGO, // 4
-    HISTORIA_INICIAL,  // 5
-    SALIR // 6
+    MENU_PRINCIPAL,   // 0
+    CARGA_PARTIDA,    // 1
+    CONTINUAR,        // 2
+    CREDITOS,         // 3
+    FIN_JUEGO,        // 4
+    HISTORIA_INICIAL, // 5
+    SALIR,            // 6
+    MANUAL            // 7
 } estadoCiclo;
 
 typedef struct
@@ -64,6 +66,7 @@ typedef struct _banderas
     int inv;
     int pausa;
     int obst[5];
+    int carga;
 } sTband;
 
 typedef struct _frames
@@ -138,10 +141,9 @@ typedef struct _player
     Texture2D barra;
     Texture2D relleno;
     Texture2D bolsa_m;
-    Texture2D item[9];
+    Texture2D item[10];
     Sound dep_hit;
     Sound refug;
-    Sound municion;
     sTframes anim;
 } sTplayer;
 
@@ -157,8 +159,8 @@ typedef struct _enemy
     Vector2 pos;
     Vector2 dir;
     Texture2D sprite;
-    Texture2D zom;
-    Texture2D muerto;
+    Texture2D dep;
+    Texture2D barra[3];
     sTframes anim;
 } sTenemy;
 
@@ -171,9 +173,9 @@ typedef struct _mapa
     Texture2D fondo;
     Texture2D menu_int;
     Texture2D flecha;
-    Texture2D camion;
-    Texture2D carro;
-    Texture2D grieta;
+    Texture2D piedra2;
+    Texture2D piedra;
+    Texture2D piedron;
     Rectangle sBloq[4];
     Rectangle obstc[5];
     Rectangle paredes[4];
@@ -204,6 +206,11 @@ typedef struct _guardado
     int pausa;
     int obst[5]; // sTband band
     int msbloq;  // sTmapa map
+    int dep1s[6];
+    int dep2s[6];
+    int dep3s[6];
+    int dep4s[6];
+    int dep5s[7];
 } sTguard;
 
 // PROTOTIPOS
@@ -217,7 +224,6 @@ void mov_jugador_colision(Vector2 *pos, Rectangle paredes[], int totalParedes, R
 void mov_flechita(Vector2 *posf, sTband *band);
 // Inventario
 void mov_cuadrito_moch(sTband *band);
-void mov_cuadrito_cof(sTband *band);
 // Batalla
 void an_batalla(sTframesBat *anim);
 bool reproducir_animacion(sTframesBat *anim, Rectangle destino);
@@ -232,6 +238,7 @@ void mov_depred_colision(sTenemy *depredador, float velocidad, Rectangle paredes
 // Animaciones generales
 void animacion(sTframes *z);
 // Niveles en particular
+void registrar_Manual(int carga, const char *rol, const char *dieta, const char *dentadura);
 int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred);
 
 // No hay main.
@@ -428,14 +435,14 @@ void mov_flechita(Vector2 *posf, sTband *band)
     {
         if (band->menu == 1)
         {
-            /*if (band->nivel == 0)
+            if (band->nivel == 0)
             {
                 band->main = 1;
             }
             else
-            {*/
+            {
                 band->main = 2;
-            //}
+            }
 
             band->refugio = 0; // Por si regresaste al menú estando dentro del refugio
             band->batalla = 0; // Por si regresaste estando en batalla
@@ -525,74 +532,6 @@ void mov_cuadrito_moch(sTband *band)
     }
 }
 //*********************************************************
-void mov_cuadrito_cof(sTband *band)
-{
-    if (IsKeyPressed(KEY_UP))
-    {
-        if (band->menu <= 5)
-        {
-            band->menu += 18;
-        }
-        else
-        {
-            band->menu -= 6;
-        }
-    }
-    else
-    {
-        if (IsKeyPressed(KEY_DOWN))
-        {
-            if (band->menu >= 18)
-            {
-                band->menu -= 18;
-            }
-            else
-            {
-                band->menu += 6;
-            }
-        }
-        else
-        {
-            if (IsKeyPressed(KEY_LEFT))
-            {
-                if (band->menu == 0)
-                {
-                    band->menu += 5;
-                }
-                else
-                {
-                    if ((band->menu % 6) == 0)
-                    {
-                        band->menu += 5;
-                    }
-                    else
-                    {
-                        band->menu -= 1;
-                    }
-                }
-            }
-            else
-            {
-                if (IsKeyPressed(KEY_RIGHT))
-                {
-                    switch (band->menu)
-                    {
-                    case 5:
-                    case 11:
-                    case 17:
-                    case 23:
-                        band->menu -= 5;
-                        break;
-                    default:
-                        band->menu += 1;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-}
-//*********************************************************
 // Funciones de ataques
 //*********************************************************
 int mov_flecha_batalla(Vector2 *posf, sTband *band)
@@ -671,11 +610,11 @@ void ataque_enemigo(sTplayer *jugador, sTenemy *depredador, float *flash)
     *flash = 0.6f;
 }
 //*********************************************************
-// modificar la funcion par que reciba los parametros correspondientes
+// batalla
 void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplayer *jugador, sTitem armas[], sTenemy depredador[],
              int *dep_actv, sTpcombate pant_combate, EstadoBatalla *estado, sTframesBat animaciones[])
 {
-    static int i = 0;
+    static int i = 0, cont = 0;
     int anim_arma, accion;
     static float flash = 0.0f;
     static float timerContraataque = 0.0f;
@@ -718,7 +657,7 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
     // Barra de vida del zombie
     float posXBarra = destEnemy.x + (destEnemy.width / 2.0f) - 160.0f;
     float posYBarra = destEnemy.y - 80.0f;
-    float porcentajeVida = (float)enemigo->vida / (float)enemigo->vida_max;
+    float porcentajeVida = ((float)enemigo->vida_max - (float)enemigo->vida) / (float)enemigo->vida_max;
     if (porcentajeVida < 0.0f)
     {
         porcentajeVida = 0.0f;
@@ -738,7 +677,7 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
 
     // --- EFECTOS VISUALES ---
     Vector2 bgOrigin = {0.0f, 0.0f};
-    Vector2 bgz = {-100.0f, 200.0f};
+    // Vector2 bgz = {-100.0f, 200.0f};
     Color colorJugador = WHITE;
     Color colorEnemigo = WHITE;
 
@@ -776,19 +715,23 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
     DrawTexturePro(pant_combate.bloque, sourceBlock, destBlock, bgOrigin, 0.0f, WHITE);
     DrawTexturePro(pant_combate.bloque, sourceBlock, destinMsjBlock, bgOrigin, 0.0f, WHITE);
 
-    DrawTexturePro(jugador->barra, sourceBarra, destinBarra, bgOrigin, 0.0f, WHITE);
+    DrawTexturePro(enemigo->barra[cont], sourceBarra, destinBarra, bgOrigin, 0.0f, WHITE);
 
-    DrawText("Inventario", 500, 900, 40, GREEN);
-    DrawText("Escapar", 880, 900, 40, GREEN);
+    DrawText("Inventario", 500, 900, 40, BROWN);
+    DrawText("Escapar", 880, 900, 40, BROWN);
 
     if (enemigo->vida <= 0)
     {
-        DrawTexturePro(enemigo->muerto, sourceEnemy, destEnemy, bgz, 90.0f, colorEnemigo);
+        cont = 2;
     }
     else
     {
         DrawTexturePro(enemigo->sprite, sourceEnemy, destEnemy, bgOrigin, 0.0f, colorEnemigo);
         DrawTexturePro(jugador->relleno, ini, fin, bgOrigin, 0.0f, WHITE);
+        if (enemigo->vida < (enemigo->vida_max / 2))
+        {
+            cont = 1;
+        }
     }
 
     if (band->pausa != 0)
@@ -865,11 +808,11 @@ void batalla(Vector2 *posf, sTband *band, Color green, Texture2D flecha, sTplaye
     }
     case BATALLA_ANIM_ENEMIGO:
     {
-        if(decision_enemigo == -1)
+        if (decision_enemigo == -1)
         {
             decision_enemigo = GetRandomValue(0, 1);
         }
-        
+
         if (*dep_actv > 6)
         {
             if (decision_enemigo)
@@ -1098,26 +1041,29 @@ void init_depredadores(sTenemy depredador[], int total, sTmapa map)
                 depredador[i].pos.y = (float)GetRandomValue((int)(h * 0.39f), (int)(h * 0.48f));
             }
 
-            Rectangle rectZom = {depredador[i].pos.x, depredador[i].pos.y, ancho, alto};
+            Rectangle rectDep = {depredador[i].pos.x, depredador[i].pos.y, ancho, alto};
             valida = true;
 
             // 1. Verificar que esté lejos del personaje principal
-            if (CheckCollisionRecs(rectZom, zonaJugador))
+            if (CheckCollisionRecs(rectDep, zonaJugador))
             {
                 valida = false;
             }
 
             // 2. Verificar que no toque ninguna pared
-            if (valida && chocaConParedes(rectZom, map.paredes, map.mParedes))
+            if (chocaConParedes(rectDep, map.paredes, map.mParedes))
             {
-                valida = false;
+                if (valida)
+                {
+                    valida = false;
+                }
             }
 
-            // 3. Verificar que no aparezca encima de otro zombi ya colocado
+            // 3. Verificar que no aparezca encima de otro animal ya colocado
             for (int j = 0; j < i && valida; j++)
             {
                 Rectangle otroZom = {depredador[j].pos.x, depredador[j].pos.y, ancho, alto};
-                if (CheckCollisionRecs(rectZom, otroZom))
+                if (CheckCollisionRecs(rectDep, otroZom))
                 {
                     valida = false;
                 }
@@ -1154,7 +1100,7 @@ void mov_depred_colision(sTenemy *depredador, float velocidad, Rectangle paredes
         // Evita que se quede completamente detenido
         if (depredador->dir.y == 0.0f)
         {
-            if(depredador->dir.x == 0.0f)
+            if (depredador->dir.x == 0.0f)
             {
                 depredador->dir.x = 1.0f;
             }
@@ -1272,6 +1218,26 @@ bool reproducir_animacion(sTframesBat *anim, Rectangle destino)
 //*********************************************************
 // Funciones para niveles
 //*********************************************************
+void registrar_Manual(int carga, const char *rol, const char *dieta, const char *dentadura)
+{
+    FILE *arch;
+    if (carga == 1)
+    {
+        arch = fopen("part1.txt", "a");
+    }
+    else
+    {
+        arch = fopen("part2.txt", "a");
+    }
+
+    if (arch)
+    {
+        fprintf(arch, "%s %s %s\n", rol, dieta, dentadura);
+        fclose(arch);
+    }
+}
+
+//*********************************************************
 int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy depredador[], int *depred)
 {
     int busq;
@@ -1295,8 +1261,8 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
     }
 
     // Dibujado
-    Rectangle izq = {0.0f, 0.0f, (float)map.carro.width, (float)map.carro.height};   // Izquierda sprite
-    Rectangle der = {0.0f, 0.0f, (float)map.grieta.width, (float)map.grieta.height}; // Derecha sprite
+    Rectangle izq = {0.0f, 0.0f, (float)map.piedra.width, (float)map.piedra.height};   // Izquierda sprite
+    Rectangle der = {0.0f, 0.0f, (float)map.piedron.width, (float)map.piedron.height}; // Derecha sprite
 
     float nuevoAncho = 80.0f;
     float nuevoAlto = 100.0f;
@@ -1310,39 +1276,27 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
     // 1. PRIMERO se dibujan el fondo y el jugador
     DrawTexturePro(map.fondo, sourceBackground, destBackground, origen, 0.0f, WHITE);
     DrawTexturePro(jugador->player, sourceRec, destRec, origen, 0.0f, WHITE);
-    DrawTexturePro(map.grieta, der, map.sBloq[1], origen, 0.0f, WHITE);
-    DrawTexturePro(map.carro, izq, map.sBloq[0], origen, 0.0f, WHITE);
+    DrawTexturePro(map.piedron, der, map.sBloq[1], origen, 0.0f, WHITE);
+    DrawTexturePro(map.piedra, izq, map.sBloq[0], origen, 0.0f, WHITE);
 
     // 2. Se dibujan los zombis encima del fondo
-    if (jugador->arma_actv != 1)
+    for (int j = 0; j < 6; j++)
     {
-        for (int j = 0; j < 6; j++)
+        if (depredador[j].status)
         {
-            if (depredador[j].status)
+            // se llama la funcion para empezar el ciclo de los frames
+            animacion(&depredador[j].anim);
+
+            Rectangle destinoRec = {depredador[j].pos.x, depredador[j].pos.y, nuevoAncho, nuevoAlto};
+
+            if (CheckCollisionRecs(destRec, destinoRec))
             {
-                // se llama la funcion para empezar el ciclo de los frames
-                animacion(&depredador[j].anim);
-
-                Rectangle destinoRec = {depredador[j].pos.x, depredador[j].pos.y, nuevoAncho, nuevoAlto};
-
-                if (CheckCollisionRecs(destRec, destinoRec))
-                {
-                    band->batalla = 1;
-                    *depred = j;
-                    return map.msbloq;
-                }
-                // toma el frame recortado
-                DrawTexturePro(depredador[j].zom, depredador[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
+                band->batalla = 1;
+                *depred = j;
+                return map.msbloq;
             }
-        }
-    }
-    else
-    {
-        if (CheckCollisionRecs(destRec, map.obstc[1]))
-        {
-            jugador->arma_actv = 0;
-            map.msbloq = 3;
-            band->obst[1] = 0;
+            // toma el frame recortado
+            DrawTexturePro(depredador[j].dep, depredador[j].anim.frameRec, destinoRec, origen, 0.0f, WHITE);
         }
     }
 
@@ -1350,8 +1304,13 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
     {
         if (band->obst[0] == 1)
         {
-            jugador->dinero += 5;
-            band->obst[0] = 0;
+            busq = met_busc_sec(jugador->mochila, 16, 0);
+            if (busq != -1)
+            {
+                jugador->mochila[busq] = PILA2;
+                band->obst[0] = 0;
+            }
+            
         }
     }
     else
@@ -1363,7 +1322,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
                 busq = met_busc_sec(jugador->mochila, 16, 0);
                 if (busq != -1)
                 {
-                    jugador->mochila[busq] = PILAS;
+                    jugador->mochila[busq] = PILA1;
                     band->obst[1] = 0;
                 }
             }
@@ -1378,7 +1337,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
                     busq = met_busc_sec(jugador->mochila, 16, 0);
                     if (busq != -1)
                     {
-                        jugador->mochila[busq] = PILAS;
+                        jugador->mochila[busq] = PILA1;
                         band->obst[2] = 0;
                     }
                 }
@@ -1390,8 +1349,12 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
 
                     if (band->obst[3] == 1)
                     {
-                        jugador->dinero += 5;
-                        band->obst[3] = 0;
+                        busq = met_busc_sec(jugador->mochila, 16, 0);
+                        if (busq != -1)
+                        {
+                            jugador->mochila[busq] = PILA2;
+                            band->obst[3] = 0;
+                        }
                     }
                 }
                 else

@@ -1,0 +1,4 @@
+Productor Autotrofo Ninguna
+Presa Herbivoro Incisivos
+Depredador Carnivoro Colmillos
+Superdepr. Carnivoro Pico_Garra

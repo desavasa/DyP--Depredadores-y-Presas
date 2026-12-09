@@ -6,8 +6,10 @@
 
 // Prototipos
 void inicio(sTband *band, int textoActual, float transicion, Texture2D historia[]);
-void pasarDatos(sTband *band, sTplayer *jugador, sTajuste *ajustes, sTmapa *map, sTguard datos);
-void guardarDatos(sTband band, sTplayer jugador, sTajuste ajustes, sTmapa map, sTguard *datos);
+void pasarDatos(sTband *band, sTplayer *jugador, sTajuste *ajustes, sTmapa *map, sTguard datos,
+                sTenemy dep1[], sTenemy dep2[], sTenemy dep3[], sTenemy dep4[], sTenemy dep5[]);
+void guardarDatos(sTband band, sTplayer jugador, sTajuste ajustes, sTmapa map, sTguard *datos,
+                  sTenemy dep1[], sTenemy dep2[], sTenemy dep3[], sTenemy dep4[], sTenemy dep5[]);
 void menu_principal(Vector2 *posf, sTband *band, Color green, Texture2D flecha, Texture2D background);
 void creditos(int textoActual, float *duracion, float transicion);
 void menu_ajustes(sTajuste *ajustes, int *pausa);
@@ -64,7 +66,7 @@ int main()
     sTband band;
     band.main = 0;
     band.menu = 1;
-    band.nivel = 1;
+    band.nivel = 0;
     band.refugio = 0;
     band.batalla = 0;
     band.pausa = 0;
@@ -93,7 +95,6 @@ int main()
 
     // Efectos de sonido
     jugador.refug = LoadSound("sounds/Entrada_Refugio.mp3");
-    jugador.municion = LoadSound("sounds/Abre_municiones.mp3");
     jugador.dep_hit = LoadSound("sounds/Zombie_hit.mp3");
 
     // Inicialización y carga de sonidos ******************************
@@ -115,7 +116,6 @@ int main()
     // Inicialización
     SetSoundVolume(jugador.dep_hit, 0.8f);
     SetSoundVolume(jugador.refug, 0.8f);
-    SetSoundVolume(jugador.municion, 0.8f);
     SetMusicVolume(snd.menu, 0.5f);
     SetMusicVolume(snd.refugio_m, 0.5f);
     SetMusicVolume(snd.zom_corre, 0.5f);
@@ -145,22 +145,22 @@ int main()
     map.flecha = LoadTexture("sprites/flecha.png");
     Texture2D fondoRefugio = LoadTexture("sprites/REFUGIO_FINAL.png");
     Texture2D back_menu = LoadTexture("sprites/back_menu.png");
-    map.camion = LoadTexture("sprites/camion.png");
-    map.carro = LoadTexture("sprites/carro.png");
-    map.grieta = LoadTexture("sprites/grieta2.png");
+    map.piedra2 = LoadTexture("sprites/piedrota.png");
+    map.piedra = LoadTexture("sprites/piedrota.png");
+    map.piedron = LoadTexture("sprites/piedrota.png");
     // Obstáculos de mapa
     Texture2D obst[5];
-    obst[0] = LoadTexture("sprites/latas.png");
-    obst[1] = LoadTexture("sprites/llantas.png");
+    obst[0] = LoadTexture("sprites/piedras.png");
+    obst[1] = LoadTexture("sprites/PIEDRA.png");
     obst[2] = LoadTexture("sprites/piedras.png");
     obst[3] = LoadTexture("sprites/PIEDRA.png");
     obst[4] = LoadTexture("sprites/moneda.png");
 
     map.msbloq = 4;
-    map.sBloq[0] = (Rectangle){0.0f, h * 0.388f, (float)map.carro.width * 4, (float)map.carro.height * 4};        // Carro
-    map.sBloq[1] = (Rectangle){w * 0.85f, h * 0.385f, (float)map.grieta.width * 3, (float)map.grieta.height * 3}; // Grieta
-    map.sBloq[2] = (Rectangle){w * 0.38f, h * 0.75f, (float)map.camion.width * 7, (float)map.camion.height * 7};  // Camion inf
-    map.sBloq[3] = (Rectangle){w * 0.38f, h * 0.0f, (float)map.camion.width * 7, (float)map.camion.height * 7};   // Camion sup
+    map.sBloq[0] = (Rectangle){0.0f, h * 0.388f, (float)map.piedra.width * 4, (float)map.piedra.height * 4};        // piedra
+    map.sBloq[1] = (Rectangle){w * 0.85f, h * 0.385f, (float)map.piedron.width * 3, (float)map.piedron.height * 3}; // piedron
+    map.sBloq[2] = (Rectangle){w * 0.38f, h * 0.75f, (float)map.piedra2.width * 7, (float)map.piedra2.height * 7};  // piedra2 inf
+    map.sBloq[3] = (Rectangle){w * 0.38f, h * 0.0f, (float)map.piedra2.width * 7, (float)map.piedra2.height * 7};   // piedra2 sup
 
     map.obstc[0] = (Rectangle){w * 0.25f, h * 0.4f, (float)obst[0].width * 2, (float)obst[0].height * 2}; // latas
     map.obstc[1] = (Rectangle){w * 0.70f, h * 0.5f, (float)obst[1].width * 3, (float)obst[1].height * 3}; // llantas
@@ -171,7 +171,6 @@ int main()
     // Inicialización de inventario y objetos (items) ************************************
     char mon[15];
     Texture2D inv = LoadTexture("sprites/inventario.png");
-    Texture2D cofre = LoadTexture("sprites/COFRE_INVENTARIO.png");
     Texture2D cuadrito = LoadTexture("sprites/cuadrito.png");
 
     // Carga de items
@@ -182,7 +181,8 @@ int main()
     jugador.item[CARNE2] = LoadTexture("sprites/escopeta_tactica.png");
     jugador.item[CARNE3] = LoadTexture("sprites/tmp.png");
     jugador.item[MATDESC] = LoadTexture("sprites/rifle.png");
-    jugador.item[PILAS] = LoadTexture("sprites/botiquin.png");
+    jugador.item[PILA1] = LoadTexture("sprites/pila1.png");
+    jugador.item[PILA2] = LoadTexture("sprites/pila2.png");
 
     // Ajustes e inicialización de inventario
     for (int r = 0; r < 5; r++)
@@ -240,16 +240,6 @@ int main()
     armas[6].sprite = LoadTexture("sprites/escopeta_sprite.png");
     armas[6].ataque = 12;
     armas[6].capacidad = 5;
-    /*// escopeta 2
-    armas[7].icono = LoadTexture("sprites/escopeta_tactica.png");
-    armas[7].sprite = LoadTexture("sprites/escopeta_t_sprite.png");
-    armas[7].ataque = 19;
-    armas[7].capacidad = 5;
-    // rifle
-    armas[8].icono = LoadTexture("sprites/rifle.png");
-    armas[8].sprite = LoadTexture("sprites/rifle_sprite.png");
-    armas[8].ataque = 35;
-    armas[8].capacidad = 15;*/
 
     // Armas de fuego (1 a 6)
     for (int k = 0; k <= 6; k++)
@@ -276,7 +266,8 @@ int main()
     sTenemy dep1[6];
     sTenemy dep2[6];
     sTenemy dep3[6];
-    sTenemy dep4[7]; // El índice extra corresponde al Jefe Final.
+    sTenemy dep4[6];
+    sTenemy dep5[7]; // Jefe final secreto
 
     for (i = 0; i < 6; i++)
     {
@@ -284,38 +275,60 @@ int main()
         dep2[i].status = 1;
         dep3[i].status = 1;
         dep4[i].status = 1;
+        dep5[i].status = 1;
 
-        dep1[i].zom = LoadTexture("sprites/dep1_sheet.png");
+        dep1[i].barra[0] = LoadTexture("sprites/barra1.png");
+        dep2[i].barra[0] = LoadTexture("sprites/barra1.png");
+        dep3[i].barra[0] = LoadTexture("sprites/barra1.png");
+        dep4[i].barra[0] = LoadTexture("sprites/barra1.png");
+        dep5[i].barra[0] = LoadTexture("sprites/barra1.png");
+
+        dep1[i].barra[1] = LoadTexture("sprites/barra2.png");
+        dep2[i].barra[1] = LoadTexture("sprites/barra2.png");
+        dep3[i].barra[1] = LoadTexture("sprites/barra2.png");
+        dep4[i].barra[1] = LoadTexture("sprites/barra2.png");
+        dep5[i].barra[1] = LoadTexture("sprites/barra2.png");
+
+        dep1[i].barra[2] = LoadTexture("sprites/barra3.png");
+        dep2[i].barra[2] = LoadTexture("sprites/barra3.png");
+        dep3[i].barra[2] = LoadTexture("sprites/barra3.png");
+        dep4[i].barra[2] = LoadTexture("sprites/barra3.png");
+        dep5[i].barra[2] = LoadTexture("sprites/barra3.png");
+
+        dep1[i].dep = LoadTexture("sprites/hoja-sheet.png");
         dep1[i].sprite = LoadTexture("sprites/pasto.png");
-        dep1[i].muerto = LoadTexture("sprites/ZOMBIE_1_MUERTO.png");
         dep1[i].vida = 20;
         dep1[i].vida_max = 20;
         dep1[i].ataque = 5;
         dep1[i].timerDano = 0.0f;
 
-        dep2[i].zom = LoadTexture("sprites/dep2_sheet.png");
+        dep2[i].dep = LoadTexture("sprites/conejo_sheet.png");
         dep2[i].sprite = LoadTexture("sprites/conejo.png");
-        dep2[i].muerto = LoadTexture("sprites/ZOMBIE_2_MUERTO.png");
         dep2[i].vida = 30;
         dep2[i].vida_max = 30;
         dep2[i].ataque = 7;
         dep2[i].timerDano = 0.0f;
 
-        dep3[i].zom = LoadTexture("sprites/dep3_sheet.png");
+        dep3[i].dep = LoadTexture("sprites/serpiente_sheet.png");
         dep3[i].sprite = LoadTexture("sprites/serpiente.png");
-        dep3[i].muerto = LoadTexture("sprites/ZOMBIE_3_MUERTO.png");
         dep3[i].vida = 40;
         dep3[i].vida_max = 40;
         dep3[i].ataque = 9;
         dep3[i].timerDano = 0.0f;
 
-        dep4[i].zom = LoadTexture("sprites/dep4_sheet.png");
+        dep4[i].dep = LoadTexture("sprites/aguila_sheet.png");
         dep4[i].sprite = LoadTexture("sprites/aguila.png");
-        dep4[i].muerto = LoadTexture("sprites/ZOMBIE_4_MUERTO.png");
         dep4[i].vida = 50;
         dep4[i].vida_max = 50;
         dep4[i].ataque = 10;
         dep4[i].timerDano = 0.0f;
+
+        dep5[i].dep = LoadTexture("sprites/hongos_sheet.png");
+        dep5[i].sprite = LoadTexture("sprites/hongos.png");
+        dep5[i].vida = 50;
+        dep5[i].vida_max = 50;
+        dep5[i].ataque = 10;
+        dep5[i].timerDano = 0.0f;
 
         // Zombie nivel 1 sprites
         dep1[i].pos.x = GetScreenWidth() / 2.0f;
@@ -327,10 +340,10 @@ int main()
         dep1[i].anim.timer = 0.0f;
         dep1[i].anim.velAnim = 0.15f;
         // recortes del spritesheet //
-        float anchoFrame = (float)dep1[i].zom.width / 4;
+        float anchoFrame = (float)dep1[i].dep.width / 4;
         dep1[i].anim.frameRec = (Rectangle){
             dep1[i].anim.frame_actual * anchoFrame,
-            0.0f, anchoFrame, (float)dep1[i].zom.height};
+            0.0f, anchoFrame, (float)dep1[i].dep.height};
 
         // Zombie nivel 2 sprites
         dep2[i].pos.x = GetScreenWidth() / 2.0f;
@@ -342,10 +355,10 @@ int main()
         dep2[i].anim.timer = 0.0f;
         dep2[i].anim.velAnim = 0.15f;
         // recortes del spritesheet //
-        float anchoF2 = (float)dep2[i].zom.width / 4;
+        float anchoF2 = (float)dep2[i].dep.width / 4;
         dep2[i].anim.frameRec = (Rectangle){
             dep2[i].anim.frame_actual * anchoF2,
-            0.0f, anchoF2, (float)dep2[i].zom.height};
+            0.0f, anchoF2, (float)dep2[i].dep.height};
 
         // Zombies nivel 3 sprites
         dep3[i].pos.x = GetScreenWidth() / 2.0f;
@@ -357,10 +370,10 @@ int main()
         dep3[i].anim.timer = 0.0f;
         dep3[i].anim.velAnim = 0.15f;
         // recortes del spritesheet //
-        float anchoF3 = (float)dep3[i].zom.width / 4;
+        float anchoF3 = (float)dep3[i].dep.width / 4;
         dep3[i].anim.frameRec = (Rectangle){
             dep3[i].anim.frame_actual * anchoF3,
-            0.0f, anchoF3, (float)dep3[i].zom.height};
+            0.0f, anchoF3, (float)dep3[i].dep.height};
 
         // Zombie nivel 4 sprites
         dep4[i].pos.x = GetScreenWidth() / 2.0f;
@@ -372,22 +385,39 @@ int main()
         dep4[i].anim.timer = 0.0f;
         dep4[i].anim.velAnim = 0.15f;
         // recortes del spritesheet //
-        float anchoF4 = (float)dep4[i].zom.width / 4;
+        float anchoF4 = (float)dep4[i].dep.width / 4;
         dep4[i].anim.frameRec = (Rectangle){
             dep4[i].anim.frame_actual * anchoF4,
-            0.0f, anchoF4, (float)dep4[i].zom.height};
+            0.0f, anchoF4, (float)dep4[i].dep.height};
+
+        // Zombie nivel 4 sprites
+        dep5[i].pos.x = GetScreenWidth() / 2.0f;
+        dep5[i].pos.y = (GetScreenHeight() / 2.0f) - 250.0f;
+        // animacion inicio //
+        dep5[i].anim.total_frames = 4;
+        dep5[i].timer = 0.0f;
+        dep5[i].anim.frame_actual = GetRandomValue(0, 3);
+        dep5[i].anim.timer = 0.0f;
+        dep5[i].anim.velAnim = 0.15f;
+        // recortes del spritesheet //
+        float anchoF5 = (float)dep5[i].dep.width / 4;
+        dep5[i].anim.frameRec = (Rectangle){
+            dep5[i].anim.frame_actual * anchoF5,
+            0.0f, anchoF5, (float)dep5[i].dep.height};
     }
 
     // Inicializacion de Jefe Final.
-    /*dep4[6].sprite = LoadTexture("sprites/jefe.png");
-    dep4[6].muerto = LoadTexture("sprites/JEFE_MUERTO.png");
-    dep4[6].status = 1;
-    dep4[6].vida = 150;
-    dep4[6].vida_max = 150;
-    dep4[6].ataque = 12;
-    dep4[6].pos.x = GetScreenWidth() / 2.0f;
-    dep4[6].pos.y = GetScreenHeight() / 6.0f;
-    dep4[6].timerDano = 0.0f;*/
+    dep5[6].sprite = LoadTexture("sprites/jefe.png");
+    dep5[6].status = 1;
+    dep5[6].vida = 150;
+    dep5[6].vida_max = 150;
+    dep5[6].ataque = 12;
+    dep5[6].pos.x = GetScreenWidth() / 2.0f;
+    dep5[6].pos.y = GetScreenHeight() / 6.0f;
+    dep5[6].timerDano = 0.0f;
+    dep5[i].barra[2] = LoadTexture("sprites/barra3.png");
+    dep5[i].barra[1] = LoadTexture("sprites/barra2.png");
+    dep5[i].barra[0] = LoadTexture("sprites/barra1.png");
 
     // Inicialización de posiciones de depredadores ************************************
     init_depredadores(dep1, 6, map);
@@ -403,6 +433,12 @@ int main()
     float tiempoFade = 0.8f; // Tardará 0.4s en aparecer y 0.4s en desaparecer
     float tiempoQueFalta;
     float transicion;
+
+    // Archivos de texto - Manual
+    int cant = 0, pag = 0, manualCargado = 0;
+    band.carga = 0;
+    char info[5][3][25];
+    Texture2D texManual = LoadTexture("sprites/MANUAL.png");
 
     // Loop principal con estados
     estadoCiclo opcion = MENU_PRINCIPAL;
@@ -431,6 +467,9 @@ int main()
         case 6:
             opcion = SALIR;
             break;
+        case 7:
+            opcion = MANUAL;
+            break;
         }
         BeginDrawing();
         ClearBackground(BLACK);
@@ -448,7 +487,7 @@ int main()
         }
         else
         {
-            /*if (opcion == CARGA_PARTIDA)
+            if (opcion == CARGA_PARTIDA)
             {
                 FILE *arch1, *arch2;
                 sTguard datos1, datos2;
@@ -495,13 +534,19 @@ int main()
 
                 if (IsKeyPressed(KEY_LEFT))
                 {
+                    band.carga = 1;
                     if (datos1.nivel != 0)
                     {
-                        pasarDatos(&band, &jugador, &ajustes, &map, datos1);
+                        pasarDatos(&band, &jugador, &ajustes, &map, datos1, dep1, dep2, dep3, dep4, dep5);
                         SetMasterVolume(ajustes.volumen);
                     }
                     else
                     {
+                        FILE *limp = fopen("part1.txt", "w");
+                        if (limp)
+                        {
+                            fclose(limp);
+                        }
                         band.main = 5;
                     }
                 }
@@ -509,13 +554,19 @@ int main()
                 {
                     if (IsKeyPressed(KEY_RIGHT))
                     {
+                        band.carga = 2;
                         if (datos2.nivel != 0)
                         {
-                            pasarDatos(&band, &jugador, &ajustes, &map, datos2);
+                            pasarDatos(&band, &jugador, &ajustes, &map, datos2, dep1, dep2, dep3, dep4, dep5);
                             SetMasterVolume(ajustes.volumen);
                         }
                         else
                         {
+                            FILE *limpia = fopen("part2.txt", "w");
+                            if (limpia)
+                            {
+                                fclose(limpia);
+                            }
                             band.main = 5;
                         }
                     }
@@ -552,257 +603,372 @@ int main()
                     inicio(&band, textoActual, transicion, historia);
                 }
                 else
-                {*/
-            if (opcion == CREDITOS) // Creditos
-            {
-                if (IsKeyPressed(KEY_TAB))
                 {
-                    opcion = MENU_PRINCIPAL;
-                }
-
-                PauseMusicStream(snd.zom_corre);
-                PlayMusicStream(snd.refugio_m);
-                PauseMusicStream(snd.menu);
-                reloj += GetFrameTime();
-                transicion = 1.0f;
-
-                // Si el reloj ya llegó a 1.5 segundos
-                if (reloj >= duracion)
-                {
-                    reloj = 0.0f;  // Reiniciamos el reloj a cero
-                    textoActual++; // Pasamos al siguiente texto (de 1 a 2, o de 2 a 3, ...)
-                }
-
-                if (reloj < tiempoFade)
-                {
-                    // FASE DE ENTRADA (0.0s a 0.4s): va subiendo de 0.0 a 1.0
-                    transicion = reloj / tiempoFade;
-                }
-                else
-                {
-                    if (reloj > (duracion - tiempoFade))
+                    if (opcion == CREDITOS) // Creditos
                     {
-                        // FASE DE SALIDA (1.1s a 1.5s): va bajando de 1.0 a 0.0
-                        tiempoQueFalta = duracion - reloj;
-                        transicion = tiempoQueFalta / tiempoFade;
-                    }
-                }
-                DrawTexturePro(credits, (Rectangle){0, 0, (float)credits.width, (float)credits.height},
-                               (Rectangle){0, 0, w, h}, (Vector2){0, 0}, 0.0f, WHITE);
-                creditos(textoActual, &duracion, transicion);
-            }
-            else
-            {
-                if (opcion == FIN_JUEGO)
-                {
-                    // --- ESTADO: GAME OVER ---
-                    PauseMusicStream(snd.zom_corre);
-                    PauseMusicStream(snd.refugio_m);
+                        if (IsKeyPressed(KEY_TAB))
+                        {
+                            band.main = MENU_PRINCIPAL;
+                        }
 
-                    // PRIMERO SE DIBUJA EL FONDO
-                    DrawTexturePro(map.fondo, (Rectangle){0, 0, (float)map.fondo.width, (float)map.fondo.height},
-                                   (Rectangle){0, 0, w, h}, (Vector2){0, 0}, 0.0f, WHITE);
-
-                    // CAPA ROJA SEMITRANSPARENTE
-                    DrawRectangle(0, 0, (int)w, (int)h, Fade(RED, 0.6f));
-                    DrawText("GAME OVER", (int)(w * 0.28f), (int)(h * 0.38f), 150, BLACK);
-                    DrawText("PRESIONE ENTER PARA CONTINUAR", (int)(w * 0.115f), (int)(h * 0.75f), 80, BLACK);
-
-                    if (IsKeyPressed(KEY_ENTER))
-                    {
-                        dep4[6].vida = 150;
-                        opcion = MENU_PRINCIPAL;
-                        band.nivel = 1; // SE REINICIA EL JUEGO
-                    }
-                }
-                else
-                {
-
-                    if (band.refugio)
-                    {
-                        PauseMusicStream(snd.menu);
                         PauseMusicStream(snd.zom_corre);
-                        ResumeMusicStream(snd.refugio_m);
-                        UpdateMusicStream(snd.refugio_m);
-                        refugio(&band, &jugador, &map, green, fondoRefugio);
-                    }
-                    else
-                    {
+                        PlayMusicStream(snd.refugio_m);
                         PauseMusicStream(snd.menu);
-                        PauseMusicStream(snd.refugio_m);
-                        ResumeMusicStream(snd.zom_corre);
-                        UpdateMusicStream(snd.zom_corre);
-                        switch (band.nivel)
-                        {
-                        case 1:
+                        reloj += GetFrameTime();
+                        transicion = 1.0f;
 
-                            if (band.batalla)
-                            {
-                                batalla(&posf, &band, green, map.flecha, &jugador, armas, dep1, &depred, pant_combate, &estado, animaciones);
-                            }
-                            else
-                            {
-                                nivel1(&band, &jugador, green, &map, dep1, &depred);
-                            }
-                            break;
-                        case 2:
-                            if (band.batalla)
-                            {
-                                batalla(&posf, &band, green, map.flecha, &jugador, armas, dep2, &depred, pant_combate, &estado, animaciones);
-                            }
-                            else
-                            {
-                                nivel2(&band, &jugador, green, map, dep2, &depred);
-                            }
-                            break;
-                        case 3:
-                            if (band.batalla)
-                            {
-                                batalla(&posf, &band, green, map.flecha, &jugador, armas, dep3, &depred, pant_combate, &estado, animaciones);
-                            }
-                            else
-                            {
-                                nivel3(&band, &jugador, green, map, dep3, &depred);
-                            }
-                            break;
-                        case 4:
-                            if (band.batalla)
-                            {
-                                batalla(&posf, &band, green, map.flecha, &jugador, armas, dep4, &depred, pant_combate, &estado, animaciones);
-                            }
-                            else
-                            {
-                                nivel4(&band, &jugador, green, map, dep4, &depred);
-                            }
-                            break;
-                        case 5:
-                            if (band.batalla)
-                            {
-                                batalla(&posf, &band, green, map.flecha, &jugador, armas, dep4, &depred, pant_combate, &estado, animaciones);
-                            }
-                            else
-                            {
-                                nivel5(&band, &jugador, green, map, dep4, &depred);
-                            }
-                            break;
-                        }
-                        if (band.batalla == 0)
+                        // Si el reloj ya llegó a 1.5 segundos
+                        if (reloj >= duracion)
                         {
-                            Rectangle lata = {0.0f, 0.0f, (float)obst[0].width, (float)obst[0].height};   // Latas
-                            Rectangle llanta = {0.0f, 0.0f, (float)obst[1].width, (float)obst[1].height}; // Llanta
-                            Rectangle Pies = {0.0f, 0.0f, (float)obst[2].width, (float)obst[2].height};   // Piedras
-                            Rectangle Pie = {0.0f, 0.0f, (float)obst[3].width, (float)obst[3].height};    // Piedra
-                            Rectangle Mon = {0.0f, 0.0f, (float)obst[4].width, (float)obst[4].height};    // Moneda
+                            reloj = 0.0f;  // Reiniciamos el reloj a cero
+                            textoActual++; // Pasamos al siguiente texto (de 1 a 2, o de 2 a 3, ...)
+                        }
 
-                            DrawTexturePro(obst[0], lata, map.obstc[0], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
-                            DrawTexturePro(obst[1], llanta, map.obstc[1], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
-                            DrawTexturePro(obst[2], Pies, map.obstc[2], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
-                            DrawTexturePro(obst[3], Pie, map.obstc[3], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
-                            DrawTexturePro(obst[4], Mon, map.obstc[4], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
-                        }
-                    }
-                    if (IsKeyPressed(KEY_A))
-                    {
-                        jugador.arma_actv += 1;
-                        if (jugador.arma_actv > 6)
+                        if (reloj < tiempoFade)
                         {
-                            jugador.arma_actv = 0;
+                            // FASE DE ENTRADA (0.0s a 0.4s): va subiendo de 0.0 a 1.0
+                            transicion = reloj / tiempoFade;
                         }
-                    }
-                    DrawText(TextFormat("NIVEL %d", band.nivel), w * 0.89, 10, 50, WHITE);
-                    // DIBUJO DE BARRA DE VIDA CON RELLENO
-                    Rectangle source = {0.0f, 0.0f, (float)jugador.barra.width, (float)jugador.barra.height};
-                    Rectangle destin = {20.0f, 20.0f, (float)jugador.barra.width * 3.0f, (float)jugador.barra.height * 3.0f};
-                    Rectangle ini = {0.0f, 0.0f, (float)jugador.relleno.width, (float)jugador.relleno.height};
-                    Rectangle fin = {116.5f, 20.0f, ((float)jugador.relleno.width * ((jugador.vida * 3.0f) / jugador.vida_max)), (float)jugador.relleno.height * 3.0f};
-                    // DIBUJO BOLSA X CANTIDAD DE DINERO
-                    Rectangle emp = {0.0f, 0.0f, (float)jugador.bolsa_m.width, (float)jugador.bolsa_m.height};
-                    Rectangle term = {25.0f, 110.0f, (float)jugador.bolsa_m.width * 2.0f, (float)jugador.bolsa_m.height * 2.0f};
-                    // DIBUJO CUADRO DE FONDO PARA ARMA
-                    Rectangle sourceBlock = {0.0f, 0.0f, (float)pant_combate.bloque.width, (float)pant_combate.bloque.height};
-                    Rectangle destBlock = {w * 0.89f, 90.0f, (float)armas[jugador.arma_actv].icono.width * 5.0f, (float)armas[jugador.arma_actv].icono.height * 2.5f};
-                    // DIBUJO ARMA ACTIVA
-                    Rectangle sourceArma = {0.0f, 0.0f, (float)armas[jugador.arma_actv].icono.width, (float)armas[jugador.arma_actv].icono.height};
-                    Rectangle destinArma = {w * 0.9f, 60.0f, (float)armas[jugador.arma_actv].icono.width * 4.0f, (float)armas[jugador.arma_actv].icono.height * 4.0f};
-
-                    DrawTexturePro(jugador.barra, source, destin, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-                    DrawTexturePro(jugador.relleno, ini, fin, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-                    DrawTexturePro(jugador.bolsa_m, emp, term, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-                    DrawTexturePro(pant_combate.bloque, sourceBlock, destBlock, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-                    if (jugador.arma_actv != 1)
-                    {
-                        DrawTexturePro(armas[jugador.arma_actv].icono, sourceArma, destinArma, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-                    }
-                    sprintf(mon, "X %d", jugador.dinero);
-                    DrawText(mon, 110, 120, 45, WHITE);
-                    DrawText("Tecla A para cambiar de arma.", w * 0.70, h * 0.95, 35, WHITE);
-                }
-
-                if (band.inv == 1) // Acceder al inventario personal (Capacidad local)
-                {
-                    // Rectangle sBlock = {0.0f, 0.0f, (float)pant_combate.bloque.width, (float)pant_combate.bloque.height};
-                    // Rectangle dBlock = {w * 0.75f, h * 75.0f, (float)inv.width * 4, (float)inv.height * 4};
-                    // DrawTexturePro(pant_combate.bloque, sBlock, dBlock, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-                    inventario(&jugador, &band, inv, cuadrito, &estado);
-                }
-                else
-                {
-                    if (band.inv == 2) // Acceder al inventario fijo (Capacidad global)
-                    {
-                        // Rectangle sBlock = {0.0f, 0.0f, (float)pant_combate.bloque.width, (float)pant_combate.bloque.height};
-                        // Rectangle dBlock = {w * 0.75f, h * 0.75f, (w * 0.10f), (w * 0.10f)};
-                        // DrawTexturePro(pant_combate.bloque, sBlock, dBlock, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
-                        inventario(&jugador, &band, cofre, cuadrito, &estado);
-                    }
-                }
-                // Bandera de inventario y pausa anidadas.
-                if (band.inv != 0)
-                {
-                    if (IsKeyPressed(KEY_TAB)) // Se cierra el inventario y desactiva modo pausa.
-                    {
-                        if (band.inv == 2)
+                        else
                         {
-                            jugador.pos.x -= 25.0f;
+                            if (reloj > (duracion - tiempoFade))
+                            {
+                                // FASE DE SALIDA (1.1s a 1.5s): va bajando de 1.0 a 0.0
+                                tiempoQueFalta = duracion - reloj;
+                                transicion = tiempoQueFalta / tiempoFade;
+                            }
                         }
-                        band.inv = 0;
-                        band.pausa = 0;
-                        band.menu = 1;
-                    }
-                }
-                else
-                {
-                    if (band.pausa) // Pausa activa
-                    {
-                        if (band.pausa == 1) // Abre menu de pausa
-                        {
-                            menu_interno(&band, map.menu_int, map.flecha);
-                        }
-                        else // Abre menu de ajustes
-                        {
-                            menu_ajustes(&ajustes, &band.pausa);
-                        }
+                        DrawTexturePro(credits, (Rectangle){0, 0, (float)credits.width, (float)credits.height},
+                                       (Rectangle){0, 0, w, h}, (Vector2){0, 0}, 0.0f, WHITE);
+                        creditos(textoActual, &duracion, transicion);
                     }
                     else
                     {
-                        if (IsKeyPressed(KEY_TAB)) // Solo abre menu_interno
+                        if (opcion == FIN_JUEGO)
                         {
-                            band.pausa = 1;
+                            // --- ESTADO: GAME OVER ---
+                            PauseMusicStream(snd.zom_corre);
+                            PauseMusicStream(snd.refugio_m);
+
+                            // PRIMERO SE DIBUJA EL FONDO
+                            DrawTexturePro(map.fondo, (Rectangle){0, 0, (float)map.fondo.width, (float)map.fondo.height},
+                                           (Rectangle){0, 0, w, h}, (Vector2){0, 0}, 0.0f, WHITE);
+
+                            // CAPA ROJA SEMITRANSPARENTE
+                            DrawRectangle(0, 0, (int)w, (int)h, Fade(RED, 0.6f));
+                            DrawText("GAME OVER", (int)(w * 0.28f), (int)(h * 0.38f), 150, BLACK);
+                            DrawText("PRESIONE ENTER PARA CONTINUAR", (int)(w * 0.115f), (int)(h * 0.75f), 80, BLACK);
+
+                            if (IsKeyPressed(KEY_ENTER))
+                            {
+                                dep4[6].vida = 150;
+                                band.main = MENU_PRINCIPAL;
+                                band.nivel = 1; // SE REINICIA EL JUEGO
+                            }
+                        }
+                        else
+                        {
+                            if (opcion == MANUAL)
+                            {
+                                if (!manualCargado)
+                                {
+                                    FILE *archivo;
+                                    if (band.carga == 1)
+                                    {
+                                        archivo = fopen("part1.txt", "r");
+                                    }
+                                    else
+                                    {
+                                        archivo = fopen("part2.txt", "r");
+                                    }
+
+                                    if (archivo)
+                                    {
+                                        while (cant < 5 && (fscanf(archivo, "%s %s %s", info[cant][0], info[cant][1], info[cant][2]) == 3))
+                                        {
+                                            cant++;
+                                        }
+                                        fclose(archivo);
+                                        manualCargado = 1;
+                                    }
+                                }
+
+                                if (IsKeyPressed(KEY_TAB))
+                                {
+                                    band.main = 2;
+                                    cant = 0;
+                                    pag = 0;
+                                    manualCargado = 0;
+                                }
+                                else
+                                {
+                                    if (pag > 0)
+                                    {
+                                        if (IsKeyPressed(KEY_LEFT))
+                                        {
+                                            pag -= 1;
+                                        }
+                                    }
+                                    if (pag < cant - 1)
+                                    {
+                                        if (IsKeyPressed(KEY_RIGHT))
+                                        {
+                                            pag += 1;
+                                        }
+                                    }
+                                }
+                                float manH = h * 0.90f;
+                                float manW = manH * ((float)texManual.width / (float)texManual.height);
+                                float manX = (w - manW) / 2.0f;
+                                float manY = (h - manH) / 2.0f;
+
+                                DrawRectangle(0, 0, (int)w, (int)h, Fade(BLACK, 0.75f));
+                                DrawTexturePro(texManual,
+                                               (Rectangle){0, 0, (float)texManual.width, (float)texManual.height},
+                                               (Rectangle){manX, manY, manW, manH},
+                                               (Vector2){0, 0}, 0.0f, WHITE);
+
+                                Color tinta = (Color){45, 30, 20, 255};
+
+                                if (cant > 0)
+                                {
+                                    // Seleccionar sprite y título según la página (pag)
+                                    Texture2D spriteAnimal = dep1[0].sprite;
+                                    const char *nombreAnimal = "PASTO";
+                                    if (pag == 1)
+                                    {
+                                        spriteAnimal = dep2[0].sprite;
+                                        nombreAnimal = "CONEJO";
+                                    }
+                                    else if (pag == 2)
+                                    {
+                                        spriteAnimal = dep3[0].sprite;
+                                        nombreAnimal = "SERPIENTE";
+                                    }
+                                    else if (pag == 3)
+                                    {
+                                        spriteAnimal = dep4[0].sprite;
+                                        nombreAnimal = "AGUILA";
+                                    }
+                                    else if (pag == 4)
+                                    {
+                                        spriteAnimal = dep5[0].sprite;
+                                        nombreAnimal = "HONGOS";
+                                    }
+
+                                    float sprSize = manW * 0.28f;
+                                    Rectangle destSpr = {
+                                        manX + (manW - sprSize) / 2.0f,
+                                        manY + manH * 0.22f,
+                                        sprSize, sprSize};
+                                    DrawTexturePro(spriteAnimal,
+                                                   (Rectangle){0, 0, (float)spriteAnimal.width, (float)spriteAnimal.height},
+                                                   destSpr, (Vector2){0, 0}, 0.0f, WHITE);
+
+                                    // NOMBRE DEL ANIMAL: Justo debajo de animal
+                                    int tamNombre = (int)(manH * 0.026f);
+                                    int anchoNombre = MeasureText(nombreAnimal, tamNombre);
+                                    DrawText(nombreAnimal, (int)(manX + (manW - anchoNombre) / 2.0f) - 75, (int)(manY + manH * 0.562f), tamNombre, tinta);
+
+                                    // LAS 3 PALABRAS: Alineadas a la derecha de cada etiqueta dentro de los 3 recuadros
+                                    int tamDato = (int)(manH * 0.032f);
+
+                                    // 1. ROL
+                                    DrawText(info[pag][0], (int)(manX + manW * 0.26f), (int)(manY + manH * 0.612f), tamDato, DARKGREEN);
+
+                                    // 2. DIETA
+                                    DrawText(info[pag][1], (int)(manX + manW * 0.31f), (int)(manY + manH * 0.716f), tamDato, MAROON);
+
+                                    // 3. DIENTES
+                                    DrawText(info[pag][2], (int)(manX + manW * 0.48f), (int)(manY + manH * 0.822f), tamDato, DARKBLUE);
+
+                                    // 4. No. Hoja
+                                    const char *pagTexto = TextFormat("%d / %d", pag + 1, cant);
+                                    int tamPag = (int)(manH * 0.028f);
+                                    int anchoPag = MeasureText(pagTexto, tamPag);
+                                    DrawText(pagTexto, (int)(manX + (manW - anchoPag) / 2.0f), (int)(manY + manH * 0.916f), tamPag, tinta);
+                                }
+                                else
+                                {
+                                    DrawText("Sin registros aun...", (int)(manX + manW * 0.25f), (int)(manY + manH * 0.62f), 28, tinta);
+                                }
+                            }
+                            else
+                            {
+                                if (band.refugio)
+                                {
+                                    PauseMusicStream(snd.menu);
+                                    PauseMusicStream(snd.zom_corre);
+                                    ResumeMusicStream(snd.refugio_m);
+                                    UpdateMusicStream(snd.refugio_m);
+                                    refugio(&band, &jugador, &map, green, fondoRefugio);
+                                }
+                                else
+                                {
+                                    PauseMusicStream(snd.menu);
+                                    PauseMusicStream(snd.refugio_m);
+                                    ResumeMusicStream(snd.zom_corre);
+                                    UpdateMusicStream(snd.zom_corre);
+                                    switch (band.nivel)
+                                    {
+                                    case 1:
+
+                                        if (band.batalla)
+                                        {
+                                            batalla(&posf, &band, green, map.flecha, &jugador, armas, dep1, &depred, pant_combate, &estado, animaciones);
+                                        }
+                                        else
+                                        {
+                                            nivel1(&band, &jugador, green, &map, dep1, &depred);
+                                        }
+                                        break;
+                                    case 2:
+                                        if (band.batalla)
+                                        {
+                                            batalla(&posf, &band, green, map.flecha, &jugador, armas, dep2, &depred, pant_combate, &estado, animaciones);
+                                        }
+                                        else
+                                        {
+                                            nivel2(&band, &jugador, green, map, dep2, &depred);
+                                        }
+                                        break;
+                                    case 3:
+                                        if (band.batalla)
+                                        {
+                                            batalla(&posf, &band, green, map.flecha, &jugador, armas, dep3, &depred, pant_combate, &estado, animaciones);
+                                        }
+                                        else
+                                        {
+                                            nivel3(&band, &jugador, green, map, dep3, &depred);
+                                        }
+                                        break;
+                                    case 4:
+                                        if (band.batalla)
+                                        {
+                                            batalla(&posf, &band, green, map.flecha, &jugador, armas, dep4, &depred, pant_combate, &estado, animaciones);
+                                        }
+                                        else
+                                        {
+                                            nivel4(&band, &jugador, green, map, dep4, &depred);
+                                        }
+                                        break;
+                                    case 5:
+                                        if (band.batalla)
+                                        {
+                                            batalla(&posf, &band, green, map.flecha, &jugador, armas, dep5, &depred, pant_combate, &estado, animaciones);
+                                        }
+                                        else
+                                        {
+                                            nivel5(&band, &jugador, green, map, dep5, &depred);
+                                        }
+                                        break;
+                                    }
+                                    if (band.batalla == 0)
+                                    {
+                                        Rectangle lata = {0.0f, 0.0f, (float)obst[0].width, (float)obst[0].height};   // Latas
+                                        Rectangle llanta = {0.0f, 0.0f, (float)obst[1].width, (float)obst[1].height}; // Llanta
+                                        Rectangle Pies = {0.0f, 0.0f, (float)obst[2].width, (float)obst[2].height};   // Piedras
+                                        Rectangle Pie = {0.0f, 0.0f, (float)obst[3].width, (float)obst[3].height};    // Piedra
+                                        Rectangle Mon = {0.0f, 0.0f, (float)obst[4].width, (float)obst[4].height};    // Moneda
+
+                                        DrawTexturePro(obst[0], lata, map.obstc[0], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+                                        DrawTexturePro(obst[1], llanta, map.obstc[1], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+                                        DrawTexturePro(obst[2], Pies, map.obstc[2], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+                                        DrawTexturePro(obst[3], Pie, map.obstc[3], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+                                        DrawTexturePro(obst[4], Mon, map.obstc[4], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+                                    }
+                                }
+                                if (IsKeyPressed(KEY_A))
+                                {
+                                    jugador.arma_actv += 1;
+                                    if (jugador.arma_actv > 6)
+                                    {
+                                        jugador.arma_actv = 0;
+                                    }
+                                }
+                                if (IsKeyPressed(KEY_M))
+                                {
+                                    band.main = MANUAL;
+                                    manualCargado = 0;
+                                }
+                            }
+                            DrawText(TextFormat("NIVEL %d", band.nivel), w * 0.89, 10, 50, WHITE);
+                            // DIBUJO DE BARRA DE VIDA CON RELLENO
+                            Rectangle source = {0.0f, 0.0f, (float)jugador.barra.width, (float)jugador.barra.height};
+                            Rectangle destin = {20.0f, 20.0f, (float)jugador.barra.width * 3.0f, (float)jugador.barra.height * 3.0f};
+                            Rectangle ini = {0.0f, 0.0f, (float)jugador.relleno.width, (float)jugador.relleno.height};
+                            Rectangle fin = {116.5f, 20.0f, ((float)jugador.relleno.width * ((jugador.vida * 3.0f) / jugador.vida_max)), (float)jugador.relleno.height * 3.0f};
+                            // DIBUJO BOLSA X CANTIDAD DE DINERO
+                            Rectangle emp = {0.0f, 0.0f, (float)jugador.bolsa_m.width, (float)jugador.bolsa_m.height};
+                            Rectangle term = {25.0f, 110.0f, (float)jugador.bolsa_m.width * 2.0f, (float)jugador.bolsa_m.height * 2.0f};
+                            // DIBUJO CUADRO DE FONDO PARA ARMA
+                            Rectangle sourceBlock = {0.0f, 0.0f, (float)pant_combate.bloque.width, (float)pant_combate.bloque.height};
+                            Rectangle destBlock = {w * 0.89f, 90.0f, (float)armas[jugador.arma_actv].icono.width * 5.0f, (float)armas[jugador.arma_actv].icono.height * 2.5f};
+                            // DIBUJO ARMA ACTIVA
+                            Rectangle sourceArma = {0.0f, 0.0f, (float)armas[jugador.arma_actv].icono.width, (float)armas[jugador.arma_actv].icono.height};
+                            Rectangle destinArma = {w * 0.9f, 60.0f, (float)armas[jugador.arma_actv].icono.width * 4.0f, (float)armas[jugador.arma_actv].icono.height * 4.0f};
+
+                            DrawTexturePro(jugador.barra, source, destin, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+                            DrawTexturePro(jugador.relleno, ini, fin, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+                            DrawTexturePro(jugador.bolsa_m, emp, term, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+                            DrawTexturePro(pant_combate.bloque, sourceBlock, destBlock, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+                            DrawTexturePro(armas[jugador.arma_actv].icono, sourceArma, destinArma, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+                            sprintf(mon, "X %d", jugador.dinero);
+                            DrawText(mon, 110, 120, 45, WHITE);
+                            DrawText("Tecla A para cambiar de arma.", w * 0.70, h * 0.95, 35, WHITE);
+                        }
+
+                        if (band.inv == 1) // Acceder al inventario personal (Capacidad local)
+                        {
+                            // Rectangle sBlock = {0.0f, 0.0f, (float)pant_combate.bloque.width, (float)pant_combate.bloque.height};
+                            // Rectangle dBlock = {w * 0.75f, h * 75.0f, (float)inv.width * 4, (float)inv.height * 4};
+                            // DrawTexturePro(pant_combate.bloque, sBlock, dBlock, (Vector2){0.0f, 0.0f}, 0.0f, WHITE);
+                            inventario(&jugador, &band, inv, cuadrito, &estado);
+                        }
+                        // Bandera de inventario y pausa anidadas.
+                        if (band.inv != 0)
+                        {
+                            if (IsKeyPressed(KEY_TAB)) // Se cierra el inventario y desactiva modo pausa.
+                            {
+                                band.inv = 0;
+                                band.pausa = 0;
+                                band.menu = 1;
+                            }
+                        }
+                        else
+                        {
+                            if (band.pausa) // Pausa activa
+                            {
+                                if (band.pausa == 1) // Abre menu de pausa
+                                {
+                                    menu_interno(&band, map.menu_int, map.flecha);
+                                }
+                                else // Abre menu de ajustes
+                                {
+                                    menu_ajustes(&ajustes, &band.pausa);
+                                }
+                            }
+                            else
+                            {
+                                if (IsKeyPressed(KEY_TAB)) // Solo abre menu_interno
+                                {
+                                    band.pausa = 1;
+                                }
+                            }
+                        }
+                        if (ajustes.brill < 1.0f)
+                        {
+                            DrawRectangle(0, 0, (int)w, (int)h, Fade(BLACK, 1.0f - ajustes.brill));
                         }
                     }
-                }
-                if (ajustes.brill < 1.0f)
-                {
-                    DrawRectangle(0, 0, (int)w, (int)h, Fade(BLACK, 1.0f - ajustes.brill));
                 }
             }
-            //}
-            //}
         }
         EndDrawing();
     }
 
     sTguard datos;
-    guardarDatos(band, jugador, ajustes, map, &datos);
+    guardarDatos(band, jugador, ajustes, map, &datos, dep1, dep2, dep3, dep4, dep5);
     band.main = 0;
 
     while (!WindowShouldClose() && band.main != 5)
@@ -903,22 +1069,21 @@ int main()
     UnloadTexture(jugador.bolsa_m);
     UnloadTexture(jugador.relleno);
     UnloadTexture(jugador.barra);
-    UnloadSound(jugador.municion);
     UnloadSound(jugador.refug);
     UnloadSound(jugador.dep_hit);
 
-    for (int i = 1; i < 9; i++)
+    for (int i = 1; i < 10; i++)
     {
         UnloadTexture(jugador.item[i]);
     }
 
     UnloadTexture(map.flecha);
     UnloadTexture(map.menu_int);
-    UnloadTexture(map.camion);
-    UnloadTexture(map.carro);
-    UnloadTexture(map.grieta);
+    UnloadTexture(map.piedra2);
+    UnloadTexture(map.piedra);
+    UnloadTexture(map.piedron);
     UnloadTexture(inv);
-    UnloadTexture(cofre);
+    UnloadTexture(texManual);
     UnloadTexture(cuadrito);
     UnloadTexture(ajustes.ajustes);
     UnloadTexture(ajustes.brillo);
@@ -930,9 +1095,11 @@ int main()
     UnloadMusicStream(snd.refugio_m);
     UnloadMusicStream(snd.zom_corre);
 
-    UnloadTexture(dep4[6].zom);
-    UnloadTexture(dep4[6].sprite);
-    UnloadTexture(dep4[6].muerto);
+    UnloadTexture(dep5[6].dep);
+    UnloadTexture(dep5[6].sprite);
+    UnloadTexture(dep5[6].barra[0]);
+    UnloadTexture(dep5[6].barra[1]);
+    UnloadTexture(dep5[6].barra[2]);
 
     for (i = 0; i < 3; i++)
     {
@@ -945,18 +1112,32 @@ int main()
 
     for (i = 0; i < 6; i++)
     {
-        UnloadTexture(dep1[i].zom);
+        UnloadTexture(dep1[i].dep);
         UnloadTexture(dep1[i].sprite);
-        UnloadTexture(dep1[i].muerto);
-        UnloadTexture(dep2[i].zom);
+        UnloadTexture(dep2[i].dep);
         UnloadTexture(dep2[i].sprite);
-        UnloadTexture(dep2[i].muerto);
-        UnloadTexture(dep3[i].zom);
+        UnloadTexture(dep3[i].dep);
         UnloadTexture(dep3[i].sprite);
-        UnloadTexture(dep3[i].muerto);
-        UnloadTexture(dep4[i].zom);
+        UnloadTexture(dep4[i].dep);
         UnloadTexture(dep4[i].sprite);
-        UnloadTexture(dep4[i].muerto);
+        UnloadTexture(dep5[i].dep);
+        UnloadTexture(dep5[i].sprite);
+
+        UnloadTexture(dep1[i].barra[0]);
+        UnloadTexture(dep2[i].barra[0]);
+        UnloadTexture(dep3[i].barra[0]);
+        UnloadTexture(dep4[i].barra[0]);
+        UnloadTexture(dep5[i].barra[0]);
+        UnloadTexture(dep1[i].barra[1]);
+        UnloadTexture(dep2[i].barra[1]);
+        UnloadTexture(dep3[i].barra[1]);
+        UnloadTexture(dep4[i].barra[1]);
+        UnloadTexture(dep5[i].barra[1]);
+        UnloadTexture(dep1[i].barra[2]);
+        UnloadTexture(dep2[i].barra[2]);
+        UnloadTexture(dep3[i].barra[2]);
+        UnloadTexture(dep4[i].barra[2]);
+        UnloadTexture(dep5[i].barra[2]);
     }
 
     for (i = 0; i < 7; i++)
@@ -994,7 +1175,7 @@ void inicio(sTband *band, int textoActual, float transicion, Texture2D historia[
                        (Rectangle){0, 0, w, h}, (Vector2){0, 0}, 0.0f, Fade(WHITE, transicion));
         break;
     case 4:
-        DrawText("Dead Pixel", (int)w * 0.20, (int)h * 0.40, 145, Fade(WHITE, transicion));
+        DrawText("DyP:\nDepredadores\ny Presas", (int)w * 0.20, (int)h * 0.40, 145, Fade(WHITE, transicion));
         break;
     default:
         band->nivel = 1;
@@ -1003,7 +1184,8 @@ void inicio(sTband *band, int textoActual, float transicion, Texture2D historia[
     }
 }
 //*********************************************************************
-void pasarDatos(sTband *band, sTplayer *jugador, sTajuste *ajustes, sTmapa *map, sTguard datos)
+void pasarDatos(sTband *band, sTplayer *jugador, sTajuste *ajustes, sTmapa *map, sTguard datos,
+                sTenemy dep1[], sTenemy dep2[], sTenemy dep3[], sTenemy dep4[], sTenemy dep5[])
 {
     jugador->vida_max = datos.vida_max;
     jugador->vida = datos.vida;
@@ -1034,9 +1216,19 @@ void pasarDatos(sTband *band, sTplayer *jugador, sTajuste *ajustes, sTmapa *map,
     band->menu = datos.menu;
     band->inv = datos.inv;
     map->msbloq = datos.msbloq;
+    for (int n = 0; n < 6; n++)
+    {
+        dep1[n].status = datos.dep1s[n];
+        dep2[n].status = datos.dep2s[n];
+        dep3[n].status = datos.dep3s[n];
+        dep4[n].status = datos.dep4s[n];
+        dep5[n].status = datos.dep5s[n];
+    }
+    dep5[6].status = datos.dep5s[6];
 }
 //*********************************************************************
-void guardarDatos(sTband band, sTplayer jugador, sTajuste ajustes, sTmapa map, sTguard *datos)
+void guardarDatos(sTband band, sTplayer jugador, sTajuste ajustes, sTmapa map, sTguard *datos,
+                  sTenemy dep1[], sTenemy dep2[], sTenemy dep3[], sTenemy dep4[], sTenemy dep5[])
 {
     datos->vida_max = jugador.vida_max;
     datos->vida = jugador.vida;
@@ -1071,6 +1263,15 @@ void guardarDatos(sTband band, sTplayer jugador, sTajuste ajustes, sTmapa map, s
     datos->menu = band.menu;
     datos->inv = 0;
     datos->msbloq = map.msbloq;
+    for (int n = 0; n < 6; n++)
+    {
+        datos->dep1s[n] = dep1[n].status;
+        datos->dep2s[n] = dep2[n].status;
+        datos->dep3s[n] = dep3[n].status;
+        datos->dep4s[n] = dep4[n].status;
+        datos->dep5s[n] = dep5[n].status;
+    }
+    datos->dep5s[6] = dep5[6].status;
 }
 //*********************************************************************
 void menu_principal(Vector2 *posf, sTband *band, Color green, Texture2D flecha, Texture2D background)
@@ -1112,7 +1313,7 @@ void creditos(int textoActual, float *duracion, float transicion)
     switch (textoActual)
     {
     case 1:
-        DrawText("Dead Pixel", (int)w * 0.35, (int)h * 0.45, 125, Fade(WHITE, transicion));
+        DrawText("DyP:\nDepredadores y Presas", (int)w * 0.15, (int)h * 0.45, 125, Fade(WHITE, transicion));
         *duracion = 2.5f;
         break;
     case 2:
@@ -1125,11 +1326,11 @@ void creditos(int textoActual, float *duracion, float transicion)
         break;
     case 4:
         DrawText("Diseño de Personajes y Sprites", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
-        DrawText("Cervantes Ávila Héctor\nHiguera Santiago Paola Berenice", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
+        DrawText("Cervantes Ávila Héctor\nHiguera Santiago Paola Berenice\nValdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
         break;
     case 5:
         DrawText("Fondos e Interfaz", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
-        DrawText("Cervantes Ávila Héctor\nHiguera Santiago Paola Berenice", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
+        DrawText("Cervantes Ávila Héctor\nValdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
         break;
     case 6:
         DrawText("Escritura, Guiones y Diálogos", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
@@ -1149,7 +1350,7 @@ void creditos(int textoActual, float *duracion, float transicion)
         break;
     case 10:
         DrawText("Música y Efectos de Sonido", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
-        DrawText("Gómez Gutiérrez Diana Laura\nValdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
+        DrawText("Valdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
         break;
     case 11:
         DrawText("Control de Calidad y Pruebas", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
@@ -1157,23 +1358,23 @@ void creditos(int textoActual, float *duracion, float transicion)
         break;
     case 12:
         DrawText("Documentación y Soporte", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
-        DrawText("Gómez Gutiérrez Diana Laura\nHiguera Santiago Paola Berenice", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
+        DrawText("Cervantes Ávila Héctor\nValdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
         break;
     case 13:
-        DrawText("Agradecimientos especiales a soporte emocional", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
-        DrawText("Lic. Michiberto\nBibi\nPaty\nManzana Avi\nNasus", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
+        DrawText("Agradecimientos especiales", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
+        DrawText("César Antillón", (int)w * 0.23, (int)h * 0.48, 125, Fade(WHITE, transicion));
         break;
     case 14:
         DrawText("Agradecimientos especiales a testers", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
-        DrawText("Fimbres Michelle\nFragoso Allan\nValdez Set\nVelasco Susana", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
+        DrawText("Valdez Set", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
         break;
     case 15:
         DrawText("Agradecimientos especiales por soporte técnico", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
-        DrawText("Cervantes Ávila Héctor\nHiguera Santiago Paola Berenice\nValdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
+        DrawText("\nCervantes Ávila Héctor\nValdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
         break;
     case 16:
         DrawText("Desarrolladores principales", (int)w * 0.20, (int)h * 0.40, 45, Fade(WHITE, transicion));
-        DrawText("Cervantes Ávila Héctor\nHiguera Santiago Paola Berenice\nValdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
+        DrawText("Cervantes Ávila Héctor\nValdez Salgado Derek Samuel", (int)w * 0.23, (int)h * 0.48, 75, Fade(WHITE, transicion));
         *duracion = 4.5f;
         break;
     case 17:
@@ -1398,6 +1599,7 @@ void refugio(sTband *band, sTplayer *jugador, sTmapa *map, Color green, Texture2
     float h = (float)GetScreenHeight();
     float anchoJ = 80.0f;
     float altoJ = 100.0f;
+    float x = jugador->pos.x;
 
     map->msbloq = 2;
 
@@ -1433,13 +1635,13 @@ void refugio(sTband *band, sTplayer *jugador, sTmapa *map, Color green, Texture2
         {
             if (CheckCollisionRecs(destRec, tienda))
             {
-                // band->main = 5;
+                jugador->pos.x = x;
             }
             else
             {
                 if (CheckCollisionRecs(destRec, inventario))
                 {
-                    band->inv = 2;
+                    jugador->pos.x = x;
                 }
             }
         }
@@ -1485,7 +1687,7 @@ void inventario(sTplayer *jugador, sTband *band, Texture2D inv, Texture2D cuadri
                 {
                     if (jugador->vida < (jugador->vida_max - 25))
                     {
-                        jugador->vida += 25;
+                        jugador->vida += 15;
                     }
                     else
                     {
@@ -1496,6 +1698,24 @@ void inventario(sTplayer *jugador, sTband *band, Texture2D inv, Texture2D cuadri
                     }
                     jugador->mochila[band->menu] = 0;
                 }
+                else
+                {
+                    if (jugador->mochila[band->menu] == 9)
+                    {
+                        if (jugador->vida < (jugador->vida_max - 25))
+                        {
+                            jugador->vida += 25;
+                        }
+                        else
+                        {
+                            if (jugador->vida < jugador->vida_max)
+                            {
+                                jugador->vida = jugador->vida_max;
+                            }
+                        }
+                        jugador->mochila[band->menu] = 0;
+                    }
+                }
                 if (band->batalla != 0)
                 {
                     band->inv = 0;
@@ -1503,33 +1723,6 @@ void inventario(sTplayer *jugador, sTband *band, Texture2D inv, Texture2D cuadri
                 }
             }
         }
-    }
-    else
-    {
-        if (IsKeyPressed(KEY_ENTER))
-        {
-            if (jugador->cofre[band->menu] != 0)
-            {
-                if (jugador->cofre[band->menu] == 8)
-                {
-                    if (jugador->vida < (jugador->vida_max - 15))
-                    {
-                        jugador->vida += 15;
-                    }
-                    else
-                    {
-                        if (jugador->vida < jugador->vida_max)
-                        {
-                            jugador->vida = jugador->vida_max;
-                        }
-                    }
-                    jugador->cofre[band->menu] = 0;
-                }
-            }
-        }
-        mov_cuadrito_cof(band); // Mov otros cuadritos de inv fijoooo falta editar
-        sourceC = {0.0f, 0.0f, (float)cuadrito.width, (float)cuadrito.height};
-        destC = {w * 0.270f + ((band->menu % 6) * 155.5f), h * 0.170f + ((band->menu / 6) * 155.5f), 138.50f, 138.50f};
     }
 
     Vector2 origen = {0.0f, 0.0f};
@@ -1575,26 +1768,23 @@ void inventario(sTplayer *jugador, sTband *band, Texture2D inv, Texture2D cuadri
 //*********************************************************************
 void nivel1(sTband *band, sTplayer *jugador, Color green, sTmapa *map, sTenemy depredador[], int *depred)
 {
-    Rectangle ab = {0.0f, 0.0f, (float)map->camion.width, (float)map->camion.height};
+    Rectangle ab = {0.0f, 0.0f, (float)map->piedra2.width, (float)map->piedra2.height};
 
     map->msbloq = nivel_general(band, jugador, green, *map, depredador, depred);
 
     if (!jugador->niveles[0])
     {
+        registrar_Manual(band->carga, "Productor", "Autotrofo", "Ninguna");
         jugador->progreso += 20;
         jugador->niveles[0] = 1;
         for (int r = 0; r < 5; r++)
         {
             band->obst[r] = 1;
+            map->msbloq = 3;
         }
     }
 
-    if (map->msbloq == 4)
-    {
-        DrawTexturePro(map->camion, ab, map->sBloq[3], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
-    }
-
-    DrawTexturePro(map->camion, ab, map->sBloq[2], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+    DrawTexturePro(map->piedra2, ab, map->sBloq[2], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
 
     DrawText("MISION: ENCUENTRA EL ARMA", 30, GetScreenHeight() * 0.95, 30, WHITE);
 }
@@ -1603,6 +1793,7 @@ void nivel2(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
 {
     if (!jugador->niveles[1])
     {
+        registrar_Manual(band->carga, "Presa", "Herbivoro", "Incisivos");
         jugador->progreso += 20;
         jugador->niveles[1] = 1;
         for (int r = 0; r < 5; r++)
@@ -1618,6 +1809,7 @@ void nivel3(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
 {
     if (!jugador->niveles[2])
     {
+        registrar_Manual(band->carga, "Depredador", "Carnivoro", "Colmillos");
         jugador->progreso += 20;
         jugador->niveles[2] = 1;
         for (int r = 0; r < 5; r++)
@@ -1633,6 +1825,7 @@ void nivel4(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
 {
     if (!jugador->niveles[3])
     {
+        registrar_Manual(band->carga, "Superdepr.", "Carnivoro", "Pico_Garra");
         jugador->progreso += 20;
         jugador->niveles[3] = 1;
         for (int r = 0; r < 5; r++)
@@ -1650,6 +1843,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
 {
     if (!jugador->niveles[4])
     {
+        registrar_Manual(band->carga, "Descomp.", "Saprofito", "Ninguna");
         jugador->progreso += 20;
         jugador->niveles[4] = 1;
         for (int r = 0; r < 5; r++)
@@ -1691,7 +1885,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
     float nuevoAncho = 50.0f;
     float nuevoAlto = 80.0f;
     Rectangle destRec = {jugador->pos.x, jugador->pos.y, nuevoAncho, nuevoAlto};
-    Rectangle ab = {0.0f, 0.0f, (float)map.camion.width, (float)map.camion.height};
+    Rectangle ab = {0.0f, 0.0f, (float)map.piedra2.width, (float)map.piedra2.height};
 
     Rectangle sourceBackground = {0.0f, 0.0f, (float)map.fondo.width, (float)map.fondo.height};
     Rectangle destBackground = {0.0f, 0.0f, w, h};
@@ -1768,7 +1962,7 @@ void nivel5(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTenemy de
         }
     }
 
-    DrawTexturePro(map.camion, ab, map.sBloq[3], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
+    DrawTexturePro(map.piedra2, ab, map.sBloq[3], Vector2{0.0f, 0.0f}, 0.0f, WHITE);
 
     DrawText("MISION: SOBREVIVE AL JEFE", 30, h * 0.95, 30, WHITE);*/
 }
