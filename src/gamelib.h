@@ -145,6 +145,7 @@ typedef struct _player
     Texture2D item[10];
     Sound dep_hit;
     Sound refug;
+    Sound i;
     sTframes anim;
 } sTplayer;
 
@@ -1366,6 +1367,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
             {
                 jugador->mochila[busq] = PILA2;
                 band->obst[0] = 0;
+                PlaySound(jugador->i);
             }
         }
     }
@@ -1380,6 +1382,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
                 {
                     jugador->mochila[busq] = PILA1;
                     band->obst[1] = 0;
+                    PlaySound(jugador->i);
                 }
             }
         }
@@ -1395,6 +1398,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
                     {
                         jugador->mochila[busq] = PILA1;
                         band->obst[2] = 0;
+                        PlaySound(jugador->i);
                     }
                 }
             }
@@ -1410,6 +1414,7 @@ int nivel_general(sTband *band, sTplayer *jugador, Color green, sTmapa map, sTen
                         {
                             jugador->mochila[busq] = PILA2;
                             band->obst[3] = 0;
+                            PlaySound(jugador->i);
                         }
                     }
                 }

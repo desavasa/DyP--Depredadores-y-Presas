@@ -113,6 +113,7 @@ int main()
     snd.menu = LoadMusicStream("sounds/Menu.mp3");
     snd.refugio_m = LoadMusicStream("sounds/Refugio_Seguro.mp3");
     Music iniciosong = LoadMusicStream("sounds/inicio.mp3");
+    jugador.i = LoadSound("sounds/item.mp3");
 
     // Inicialización
     SetSoundVolume(jugador.dep_hit, 0.8f);
@@ -161,7 +162,7 @@ int main()
 
     map.msbloq = 4;
     map.sBloq[0] = (Rectangle){0.0f, h * 0.388f, (float)map.piedra.width * 4, (float)map.piedra.height * 4};        // piedra
-    map.sBloq[1] = (Rectangle){w * 0.85f, h * 0.385f, (float)map.piedron.width * 3, (float)map.piedron.height * 3}; // piedron
+    map.sBloq[1] = (Rectangle){w * 0.85f, h * 0.385f, (float)map.piedron.width * 4, (float)map.piedron.height * 4}; // piedron
     map.sBloq[2] = (Rectangle){w * 0.38f, h * 0.75f, (float)map.piedra2.width * 7, (float)map.piedra2.height * 7};  // piedra2 inf
     map.sBloq[3] = (Rectangle){w * 0.38f, h * 0.0f, (float)map.piedra2.width * 7, (float)map.piedra2.height * 7};   // piedra2 sup
 
@@ -470,7 +471,6 @@ int main()
             opcion = FIN_JUEGO;
             break;
         case 5:
-            ResumeMusicStream(iniciosong);
             opcion = HISTORIA_INICIAL;
             break;
         case 6:
@@ -585,6 +585,8 @@ int main()
             {
                 if (opcion == HISTORIA_INICIAL)
                 {
+                    ResumeMusicStream(iniciosong);
+                    UpdateMusicStream(iniciosong);
                     reloj += GetFrameTime();
                     transicion = 1.0f;
 
@@ -616,6 +618,7 @@ int main()
                     if (opcion == CREDITOS) // Creditos
                     {
                         PlayMusicStream(snd.b_corre);
+                        UpdateMusicStream(snd.b_corre);
                         if (IsKeyPressed(KEY_TAB))
                         {
                             band.main = MENU_PRINCIPAL;
@@ -927,7 +930,7 @@ int main()
                             sprintf(mon, "X %d", jugador.dinero);
                             DrawText(mon, 110, 120, 45, WHITE);
                             DrawText("Tecla A para cambiar de arma.", w * 0.70, h * 0.95, 35, WHITE);
-                            if(band.batalla == 0)
+                            if (band.batalla == 0)
                             {
                                 DrawText("[M] Para abrir MANUAL.", w * 0.76, h * 0.20, 35, WHITE);
                             }
@@ -953,7 +956,7 @@ int main()
                                 band.pausa = 0;
                                 band.menu = 1;
                             }
-                            if(band.batalla == 0)
+                            if (band.batalla == 0)
                             {
                                 DrawText("TAB para SALIR.", w * 0.78, h * 0.25, 35, WHITE);
                             }
@@ -974,7 +977,7 @@ int main()
                                 {
                                     menu_ajustes(&ajustes, &band.pausa);
                                 }
-                               if (band.batalla == 0)
+                                if (band.batalla == 0)
                                 {
                                     DrawText("TAB para SALIR.", w * 0.78, h * 0.25, 35, WHITE);
                                 }
@@ -1137,6 +1140,7 @@ int main()
     UnloadMusicStream(snd.menu);
     UnloadMusicStream(snd.refugio_m);
     UnloadMusicStream(snd.b_corre);
+    UnloadMusicStream(iniciosong);
 
     UnloadTexture(dep5[6].dep);
     UnloadTexture(dep5[6].sprite);
